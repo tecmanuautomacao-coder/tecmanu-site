@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TECMANU AUTOMAÇÃO — Monitoramento Cloud</title>
+  <title>TECMANU AUTOMAÇÃO — Cloud</title>
   <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --primary: #0284c7; --ok: #10b981; --err: #ef4444; }
@@ -57,24 +57,21 @@
   </style>
 </head>
 <body>
-
 <div id="viewLogin" class="login-box">
-  <img src="logo.png" alt="Logo Empresa" class="logo-login" onerror="this.style.display='none'" />
-  <h2 id="txtNomeLogin">TECMANU AUTOMAÇÃO</h2>
+  <img src="logo.png" alt="Logo" class="logo-login" onerror="this.style.display='none'" />
+  <h2>TECMANU AUTOMAÇÃO</h2>
   <p style="text-align:center; color:var(--muted); font-size:13px;">Acesso ao Monitoramento Industrial</p>
-  <label>E-mail</label>
-  <input type="email" id="loginEmail" placeholder="seu@email.com" />
-  <label>Senha</label>
-  <input type="password" id="loginSenha" placeholder="••••••••" />
+  <label>E-mail</label><input type="email" id="loginEmail" placeholder="seu@email.com" />
+  <label>Senha</label><input type="password" id="loginSenha" placeholder="••••••••" />
   <button class="btn-primary" onclick="fazerLogin()">ENTRAR NO SISTEMA</button>
   <p id="loginErro" style="color:var(--err); font-size:13px; text-align:center;"></p>
 </div>
 
-<div id="viewApp" class="hidden">
+  <div id="viewApp" class="hidden">
   <header>
     <div class="brand-box">
       <img src="logo.png" alt="Logo" class="logo-header" onerror="this.style.display='none'" />
-      <div class="brand"><span id="txtNomeHeader">TECMANU AUTOMAÇÃO</span> <span id="roleBadge" class="badge b-on"></span></div>
+      <div class="brand">TECMANU AUTOMAÇÃO <span id="roleBadge" class="badge b-on"></span></div>
     </div>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <button id="btnSom" class="btn-sm btn-warn" onclick="alternarAudio()">Ativar Sirene PC/Celular</button>
@@ -82,26 +79,17 @@
       <button class="btn-sm btn-danger" onclick="sair()">Sair</button>
     </div>
   </header>
-
   <div class="container">
     <div id="bannerAlarmeGlobal" class="alarme-global hidden">
-      <div>
-        <strong>ALERTA CRÍTICO DE FALHA ATIVO!</strong><br />
-        <span id="txtDetalhesAlarme" style="font-size:13px;"></span>
-      </div>
-      <button class="btn-sm" style="background:#fff; color:#991b1b;" onclick="silenciarTemporario()">Silenciar Sirene</button>
+      <div><strong>ALERTA CRÍTICO DE FALHA ATIVO!</strong><br /><span id="txtDetalhesAlarme" style="font-size:13px;"></span></div>
+      <button class="btn-sm" style="background:#fff; color:#991b1b;" onclick="silenciadoManual=true">Silenciar Sirene</button>
     </div>
-
     <div class="tabs">
       <button class="tab active" onclick="abrirAba('abaMonitor', this)">Monitoramento em Tempo Real</button>
       <button class="tab" onclick="abrirAba('abaRelatorios', this)">Relatórios (Funcionamento &amp; Falhas)</button>
       <button id="tabAdmin" class="tab hidden" onclick="abrirAba('abaAdmin', this)">Cadastro de Clientes &amp; Placas</button>
     </div>
-
-    <div id="abaMonitor">
-      <div id="listaPlacas" class="grid-placas"></div>
-    </div>
-
+    <div id="abaMonitor"><div id="listaPlacas" class="grid-placas"></div></div>
     <div id="abaRelatorios" class="hidden">
       <div class="panel no-print">
         <h3 style="margin-top:0;">Emissão de Relatórios</h3>
@@ -112,17 +100,12 @@
           <div><button class="btn-primary" onclick="gerarRelatorio()">Gerar Relatório</button></div>
         </div>
       </div>
-
       <div id="resultadoRelatorio" class="hidden">
         <div class="panel">
           <div class="print-header">
             <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
-            <div style="text-align:right;">
-              <strong id="txtNomePrint" style="font-size:18px;">TECMANU AUTOMAÇÃO</strong><br />
-              <small>Relatório Técnico de Operação e Falhas</small>
-            </div>
+            <div style="text-align:right;"><strong style="font-size:18px;">TECMANU AUTOMAÇÃO</strong><br /><small>Relatório Técnico de Operação e Falhas</small></div>
           </div>
-
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h3 style="margin:0;">Resumo Operacional &amp; Eventos</h3>
             <div class="no-print" style="display:flex; gap:8px;">
@@ -132,27 +115,106 @@
           </div>
           <div id="resumoMetricas" class="metrics" style="margin-top:14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));"></div>
           <h4>Histórico de Falhas e Desarmes no Período</h4>
-          <table>
-            <thead><tr><th>Data / Hora</th><th>Tipo</th><th>Motivo da Ocorrência</th></tr></thead>
-            <tbody id="tabelaEventos"></tbody>
-          </table>
-          <h4 style="margin-top:20px;">Amostragem de Leituras de Funcionamento</h4>
-          <table>
-            <thead><tr><th>Data / Hora</th><th>Caixa (m)</th><th>Cisterna (m)</th><th>T1 / T2 (°C)</th><th>Correntes R/S/T (A)</th><th>Motores</th></tr></thead>
-            <tbody id="tabelaHistorico"></tbody>
-          </table>
+          <table><thead><tr><th>Data / Hora</th><th>Tipo</th><th>Motivo</th></tr></thead><tbody id="tabelaEventos"></tbody></table>
+          <h4 style="margin-top:20px;">Amostragem de Leituras</h4>
+          <table><thead><tr><th>Data / Hora</th><th>Caixa</th><th>Cisterna</th><th>T1 / T2</th><th>Fases R/S/T</th><th>Motores</th></tr></thead><tbody id="tabelaHistorico"></tbody></table>
         </div>
       </div>
     </div>
-
     <div id="abaAdmin" class="hidden">
       <div class="grid-placas">
         <div class="panel">
           <h3 style="margin-top:0;">1. Cadastrar Novo Cliente</h3>
-          <label>Nome da Empresa / Condomínio</label><input type="text" id="cliNome" placeholder="Ex: Condomínio Solar" />
-          <label>CNPJ / CPF</label><input type="text" id="cliDoc" placeholder="00.000.000/0001-00" />
-          <label>Telefone / WhatsApp</label><input type="text" id="cliTel" placeholder="(21) 99999-9999" />
+          <label>Nome da Empresa</label><input type="text" id="cliNome" />
+          <label>CNPJ / CPF</label><input type="text" id="cliDoc" />
+          <label>Telefone</label><input type="text" id="cliTel" />
           <button class="btn-primary" onclick="cadastrarCliente()">Salvar Cliente</button>
         </div>
-
         <div class="panel">
+          <h3 style="margin-top:0;">2. Vincular Placa a um Cliente</h3>
+          <label>Placa</label><select id="admPlaca"></select>
+          <label>Cliente</label><select id="admCliente"></select>
+          <label>Nome do Local</label><input type="text" id="admLocal" />
+          <button class="btn-primary" onclick="vincularPlaca()">Vincular Placa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modalConfig" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div class="panel" style="max-width:420px; width:100%;">
+    <h3 style="margin-top:0;">Parâmetros: <span id="cfgTitulo"></span></h3>
+    <input type="hidden" id="cfgDeviceId" />
+    <label>Nível Mínimo Cisterna (m)</label><input type="number" step="0.05" id="cfgMinCis" />
+    <label>Nível Máximo Caixa (m)</label><input type="number" step="0.05" id="cfgMaxCx" />
+    <label>Temp. Máxima Tubo 1 (°C)</label><input type="number" step="0.5" id="cfgT1" />
+    <label>Temp. Máxima Tubo 2 (°C)</label><input type="number" step="0.5" id="cfgT2" />
+    <label>Corrente Máxima por Fase (A)</label><input type="number" step="1" id="cfgCorr" />
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" onclick="salvarParametrosPlaca()">Salvar na Nuvem</button>
+      <button class="btn-danger" onclick="document.getElementById('modalConfig').classList.add('hidden')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<script>
+const sb = window.supabase.createClient("https://supabase.co", "sb_publishable_AN1478QKI1U_XcdgvKkssA_qHn1_iXl");
+let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "";
+
+function alternarAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  audioHabilitado = !audioHabilitado; silenciadoManual = false;
+  const btn = document.getElementById("btnSom");
+  if (audioHabilitado) {
+    btn.innerText = "Sirene Ativada (OK)"; btn.className = "btn-sm btn-ok";
+    if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
+    tocarBipeAlarme();
+  } else { btn.innerText = "Ativar Sirene PC/Celular"; btn.className = "btn-sm btn-warn"; }
+}
+function tocarBipeAlarme() {
+  if (!audioHabilitado || silenciadoManual || !audioCtx) return;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = "sawtooth"; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime); osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+}
+async function fazerLogin() {
+  const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginSenha").value });
+  if (error) document.getElementById("loginErro").innerText = "E-mail ou senha inválidos."; else iniciarSessao();
+}
+async function sair() { await sb.auth.signOut(); location.reload(); }
+async function iniciarSessao() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", user.id).single();
+  if (!perfil) return alert("Perfil não encontrado.");
+  document.getElementById("viewLogin").classList.add("hidden");
+  document.getElementById("viewApp").classList.remove("hidden");
+  document.getElementById("userNome").innerText = perfil.nome;
+  document.getElementById("roleBadge").innerText = perfil.role === "admin" ? "ADMIN GERAL" : "CLIENTE";
+  if (perfil.role === "admin") { document.getElementById("tabAdmin").classList.remove("hidden"); carregarAdminDados(); }
+  document.getElementById("relInicio").value = new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
+  document.getElementById("relFim").value = new Date().toISOString().split("T")[0];
+  carregarPlacas(); setInterval(carregarPlacas, 5000);
+}
+function abrirAba(id, btn) {
+  ["abaMonitor", "abaRelatorios", "abaAdmin"].forEach(x => document.getElementById(x).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active");
+}
+async function carregarPlacas() {
+  const { data: placas } = await sb.from("placas").select("*, clientes(nome)").order("device_id");
+  if (!placas) return;
+  placasCache = placas;
+  const container = document.getElementById("listaPlacas"), selRel = document.getElementById("relPlaca"), selAdm = document.getElementById("admPlaca");
+  const valRel = selRel.value; container.innerHTML = ""; selRel.innerHTML = ""; selAdm.innerHTML = "";
+  let falhasAtivas = [];
+  placas.forEach(p => {
+    selRel.innerHTML += `<option value="${p.device_id}">${p.nome_local} (${p.device_id})</option>`;
+    selAdm.innerHTML += `<option value="${p.device_id}">${p.device_id} - ${p.nome_local}</option>`;
+    const st = p.ultimo_status || {}, online = p.ultima_comunicacao && (Date.now() - new Date(p.ultima_comunicacao).getTime() < 25000);
+    const cli = p.clientes ? p.clientes.nome : "Sem cliente";
+    if (st.em_falha) falhasAtivas.push(`${p.nome_local} (${cli}): ${st.motivo_falha || 'DESARME'}`);
+    container.innerHTML += `<div class="placa-card ${st.em_falha ? 'falha' : ''}">
+      <div class="placa-header"><div><strong>${p.nome_local}</strong><br><small style="color:var(--muted)">${cli} • ${p.device_id}</small></div><span class="badge ${online ? 'b-on' : 'b-off'}">${online ? 'ONLINE' : 'OFFLINE'}</span></div>
+
