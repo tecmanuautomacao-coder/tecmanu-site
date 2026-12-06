@@ -236,3 +236,68 @@ async function carregarPlacas() {
     selAdm.innerHTML += `<option value="${p.device_id}">${p.device_id} - ${p.nome_local}</option>`;
     const st = p.ultimo_status || {}, online = p.ultima_comunicacao && (Date.now() - new Date(p.ultima_comunicacao).getTime() < 25000);
     const cli = p.clientes ? p.clientes.nome : "Sem cliente";
+    if (st.em_falha) falhasAtivas.push(`${p.nome_local} (${cli}): ${st.motivo_falha || 'DESARME'}`);
+    container.innerHTML += `<div class="placa-card ${st.em_falha ? 'falha' : ''}">
+      <div class="placa-header"><div><strong>${p.nome_local}</strong><br><small style="color:var(--muted)">${cli} • ${p.device_id}</small></div><span class="badge ${online ? 'b-on' : 'b-off'}">${online ? 'ONLINE' : 'OFFLINE'}</span></div>
+      ${st.em_falha ? `<div style="background:#7f1d1d;color:#fecaca;padding:8px;border-radius:6px;font-weight:bold;font-size:13px;margin-bottom:10px;text-align:center;">DESARME: ${st.motivo_falha || 'FALHA'}</div>` : ''}
+      <div class="metrics"><div>Caixa d'Água <span>${(st.nivel_caixa_m ?? 0).toFixed(2)} m</span></div><div>Cisterna <span>${(st.nivel_cisterna_m ?? 0).toFixed(2)} m</span></div><div>Temp. Tubo 1 <span>${(st.temp_1_c ?? 0).toFixed(1)} °C</span></div><div>Temp. Tubo 2 <span>${(st.temp_2_c ?? 0).toFixed(1)} °C</span></div></div>
+      <div class="fases-bar"><div>R: <strong>${(st.corrente_r_a ?? 0).toFixed(1)}A</strong></div><div>S: <strong>${(st.corrente_s_a ?? 0).toFixed(1)}A</strong></div><div>T: <strong>${(st.corrente_t_a ?? 0).toFixed(1)}A</strong></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;"><div>M1: <strong style="color:${st.motor_1_ligado ? '#34d399' : '#94a3b8'}">${st.motor_1_ligado ? 'LIG' : 'DES'}</strong> | M2: <strong style="color:${st.motor_2_ligado ? '#34d399' : '#94a3b8'}">${st.motor_2_ligado ? 'LIG' : 'DES'}</strong></div><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>
+    </div>`;
+  });
+  const banner = document.getElementById("bannerAlarmeGlobal");
+  if (falhasAtivas.length > 0) {
+    const res = falhasAtivas.join(" | "); document.getElementById("txtDetalhesAlarme").innerText = res; banner.classList.remove("hidden"); tocarBipeAlarme();
+    if (ultimaFalhaNotificada !== res) { ultimaFalhaNotificada = res; silenciadoManual = false; if ("Notification" in window && Notification.permission === "granted") new Notification("ALARME TECMANU", { body: res }); }
+  } else { banner.classList.add("hidden"); ultimaFalhaNotificada = ""; silenciadoManual = false; }
+  if (valRel) selRel.value = valRel;
+}
+function abrirConfig(id) {
+  const p = placasCache.find(x => x.device_id === id); if (!p) return;
+  document.getElementById("cfgTitulo").innerText = p.nome_local; document.getElementById("cfgDeviceId").value = p.device_id;
+  document.getElementById("cfgMinCis").value = p.nivel_min_cisterna; document.getElementById("cfgMaxCx").value = p.nivel_max_caixa;
+  document.getElementById("cfgT1").value = p.temp_max_tubo1; document.getElementById("cfgT2").value = p.temp_max_tubo2; document.getElementById("cfgCorr").value = p.corrente_max_fase;
+  document.getElementById("modalConfig").classList.remove("hidden");
+}
+async function salvarParametrosPlaca() {
+  await sb.from("placas").update({ nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value), nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value), temp_max_tubo1: Number(document.getElementById("cfgT1").value), temp_max_tubo2: Number(document.getElementById("cfgT2").value), corrente_max_fase: Number(document.getElementById("cfgCorr").value) }).eq("device_id", document.getElementById("cfgDeviceId").value);
+  document.getElementById("modalConfig").classList.add("hidden"); alert("Salvo!"); carregarPlacas();
+}
+async function carregarAdminDados() {
+  const { data } = await sb.from("clientes").select("*").order("nome");
+  const sel = document.getElementById("admCliente"); sel.innerHTML = "<option value=''>-- Selecione --</option>";
+  (data || []).forEach(c => sel.innerHTML += `<option value="${c.id}">${c.nome}</option>`);
+}
+async function cadastrarCliente() {
+  const nome = document.getElementById("cliNome").value; if (!nome) return alert("Informe o nome.");
+  await sb.from("clientes").insert({ nome, documento: document.getElementById("cliDoc").value, telefone: document.getElementById("cliTel").value });
+  alert("Cadastrado!"); document.getElementById("cliNome").value = ""; carregarAdminDados();
+}
+async function vincularPlaca() {
+  await sb.from("placas").update({ cliente_id: document.getElementById("admCliente").value || null, nome_local: document.getElementById("admLocal").value }).eq("device_id", document.getElementById("admPlaca").value);
+  alert("Vinculado!"); carregarPlacas();
+}
+async function gerarRelatorio() {
+  const id = document.getElementById("relPlaca").value, ini = document.getElementById("relInicio").value + "T00:00:00Z", fim = document.getElementById("relFim").value + "T23:59:59Z";
+  const { data: ev } = await sb.from("eventos_falhas").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false });
+  const { data: hist } = await sb.from("telemetria_historico").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false }).limit(500);
+  historicoRelatorio = hist || []; document.getElementById("resultadoRelatorio").classList.remove("hidden");
+  const desarmes = (ev || []).filter(e => e.tipo_evento === "DESARME").length;
+  const hM1 = ((historicoRelatorio.filter(h => h.motor_1_ligado).length * 5) / 3600).toFixed(2);
+  const hM2 = ((historicoRelatorio.filter(h => h.motor_2_ligado).length * 5) / 3600).toFixed(2);
+  document.getElementById("resumoMetricas").innerHTML = `<div>Desarmes <span style="color:var(--err)">${desarmes}</span></div><div>Motor 1 <span>${hM1} h</span></div><div>Motor 2 <span>${hM2} h</span></div><div>Registros <span>${historicoRelatorio.length}</span></div>`;
+  const tbEv = document.getElementById("tabelaEventos"); tbEv.innerHTML = (ev && ev.length) ? "" : "<tr><td colspan='3'>Sem falhas no período.</td></tr>";
+  (ev || []).forEach(e => tbEv.innerHTML += `<tr><td>${new Date(e.criado_em).toLocaleString('pt-BR')}</td><td><strong>${e.tipo_evento}</strong></td><td>${e.motivo || '-'}</td></tr>`);
+  const tbH = document.getElementById("tabelaHistorico"); tbH.innerHTML = "";
+  historicoRelatorio.slice(0, 50).forEach(h => tbH.innerHTML += `<tr><td>${new Date(h.criado_em).toLocaleString('pt-BR')}</td><td>${h.nivel_caixa_m}m</td><td>${h.nivel_cisterna_m}m</td><td>${h.temp_1_c}°/${h.temp_2_c}°</td><td>${h.corrente_r_a}/${h.corrente_s_a}/${h.corrente_t_a}A</td><td>M1:${h.motor_1_ligado?'ON':'OFF'} M2:${h.motor_2_ligado?'ON':'OFF'}</td></tr>`);
+}
+function exportarCSV() {
+  if (!historicoRelatorio.length) return alert("Gere um relatório primeiro.");
+  let csv = "Data;Caixa_m;Cisterna_m;Temp1;Temp2;CorrR;CorrS;CorrT;M1;M2;Falha;Motivo\n";
+  historicoRelatorio.forEach(h => csv += `${new Date(h.criado_em).toLocaleString('pt-BR')};${h.nivel_caixa_m};${h.nivel_cisterna_m};${h.temp_1_c};${h.temp_2_c};${h.corrente_r_a};${h.corrente_s_a};${h.corrente_t_a};${h.motor_1_ligado};${h.motor_2_ligado};${h.em_falha};${h.motivo_falha||''}\n`);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "Relatorio_TECMANU.csv"; a.click();
+}
+iniciarSessao();
+</script>
+</body>
+</html>
