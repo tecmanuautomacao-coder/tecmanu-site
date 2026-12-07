@@ -302,7 +302,8 @@ async function carregarPlacas() {
   if (valRel) selRel.value = valRel;
 }
 function abrirConfig(id) {
-  const p = placasCache.find(x => x.device_id === id); if (!p) return;
+  const p = placasCache.find(x => x.device_id === id);
+  if (!p) return;
   document.getElementById("cfgTitulo").innerText = p.nome_local;
   document.getElementById("cfgDeviceId").value = p.device_id;
   document.getElementById("cfgAltCx").value = p.altura_total_caixa ?? 2.00;
@@ -315,6 +316,7 @@ function abrirConfig(id) {
   document.getElementById("cfgCorr").value = p.corrente_max_fase;
   document.getElementById("modalConfig").classList.remove("hidden");
 }
+
 async function salvarParametrosPlaca() {
   await sb.from("placas").update({
     altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
