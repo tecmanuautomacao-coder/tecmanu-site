@@ -55,6 +55,13 @@
  .tanque-valor { font-size: 16px; font-weight: bold; color: #38bdf8; }
  .led { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; background: #475569; }
  .led.on { background: #10b981; box-shadow: 0 0 8px #10b981; }
+        .motores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+    .motor-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .motor-nome { font-size: 13px; font-weight: bold; color: var(--text); }
+    .st-pill { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: bold; letter-spacing: 0.4px; }
+    .st-lig { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
+    .st-des { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid #475569; }
+    .st-fal { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid #ef4444; animation: pulsar 1.2s infinite; }
 
     .fases-bar { display: flex; justify-content: space-between; background: #0f172a; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; overflow-x: auto; }
@@ -172,6 +179,7 @@
     <label>Nível Máximo Caixa (m)</label><input type="number" step="0.05" id="cfgMaxCx" />
     <label>Temp. Máxima Tubo 1 (°C)</label><input type="number" step="0.5" id="cfgT1" />
     <label>Temp. Máxima Tubo 2 (°C)</label><input type="number" step="0.5" id="cfgT2" />
+        <label>Corrente Mínima por Fase — Motor Ligado (A)</label><input type="number" step="0.1" id="cfgCorrMin" />
     <label>Corrente Máxima por Fase (A)</label><input type="number" step="1" id="cfgCorr" />
     <div style="display:flex; gap:8px;">
       <button class="btn-primary" onclick="salvarParametrosPlaca()">Salvar na Nuvem</button>
@@ -274,8 +282,17 @@ async function carregarPlacas() {
       </div>
       <div class="metrics"><div>Temp. Tubo 1 <span>${(st.temp_1_c ?? 0).toFixed(1)} °C</span></div><div>Temp. Tubo 2 <span>${(st.temp_2_c ?? 0).toFixed(1)} °C</span></div></div>
       <div class="fases-bar"><div>R: <strong>${(st.corrente_r_a ?? 0).toFixed(1)}A</strong></div><div>S: <strong>${(st.corrente_s_a ?? 0).toFixed(1)}A</strong></div><div>T: <strong>${(st.corrente_t_a ?? 0).toFixed(1)}A</strong></div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;"><div><span class="led ${st.motor_1_ligado ? 'on' : ''}"></span><strong>M1</strong> &nbsp;&nbsp; <span class="led ${st.motor_2_ligado ? 'on' : ''}"></span><strong>M2</strong></div><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>
-    </div>`;
+            <div class="motores-grid">
+        <div class="motor-box">
+          <span class="motor-nome">Motor 1</span>
+          <span class="st-pill ${st.motor_1_falha ? 'st-fal' : (st.motor_1_ligado ? 'st-lig' : 'st-des')}">${st.motor_1_falha ? 'FALHA' : (st.motor_1_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
+        </div>
+        <div class="motor-box">
+          <span class="motor-nome">Motor 2</span>
+          <span class="st-pill ${st.motor_2_falha ? 'st-fal' : (st.motor_2_ligado ? 'st-lig' : 'st-des')}">${st.motor_2_falha ? 'FALHA' : (st.motor_2_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
+        </div>
+      </div>
+      <div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>
   });
   const banner = document.getElementById("bannerAlarmeGlobal");
   if (falhasAtivas.length > 0) {
