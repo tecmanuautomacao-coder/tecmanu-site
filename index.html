@@ -335,7 +335,7 @@ async function salvarParametrosPlaca() {
 async function carregarAdminDados() {
   const { data } = await sb.from("clientes").select("*").order("nome");
   const sel = document.getElementById("admCliente"); sel.innerHTML = "<option value=''>-- Selecione --</option>";
-  (data || []).forEach(c => sel.innerHTML += `<option .value="${c.id}">${c.nome}</option>`);
+  (data || []).forEach(c => sel.innerHTML += `<option value="${c.id}">${c.nome}</option>`);
 }
 async function cadastrarCliente() {
   const nome = document.getElementById("cliNome").value; if (!nome) return alert("Informe o nome.");
