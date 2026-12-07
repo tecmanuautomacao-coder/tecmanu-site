@@ -18,8 +18,8 @@
     body { margin: 0; background: var(--bg); color: var(--text); }
     .hidden { display: none !important; }
     .container { max-width: 1150px; margin: auto; padding: 16px; }
-    .logo-login { max-height: 75px; max-width: 220px; display: block; margin: 0 auto 12px; object-fit: contain; }
-    .logo-header { height: 38px; max-width: 160px; object-fit: contain; }
+    .logo-login { max-height: 75px; max-width: 220px; display: block; margin: 0 auto 12px; object-fit: contain; border-radius: 6px; }
+    .logo-header { height: 38px; max-width: 160px; object-fit: contain; border-radius: 4px; }
     .brand-box { display: flex; align-items: center; gap: 12px; }
     .login-box { max-width: 400px; margin: 60px auto; background: var(--card); padding: 28px; border-radius: 12px; border: 1px solid var(--border); }
     .login-box h2 { margin: 0 0 6px 0; text-align: center; color: #38bdf8; }
@@ -124,3 +124,168 @@
     <div id="abaRelatorios" class="hidden">
       <div class="panel">
         <div class="print-header">
+          <script>
+const URL_SB = "https://" + "nczfrabqfhjtajgvqejy." + "supabase.co";
+const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jemZyYWJxZmhqdGFqZ3ZxZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDg1NTMsImV4cCI6MjExMjA4NDU1M30.lsUcnfOM-z-lVgNafS2mgChuFAVAJZP5F3_vONA0d-8";
+const sb = window.supabase.createClient(URL_SB, KEY_SB);
+let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "", isAdmin = false;
+
+function alternarSenha() {
+  const inp = document.getElementById("loginSenha");
+  const btn = document.querySelector(".btn-ver");
+  if (inp.type === "password") { inp.type = "text"; btn.innerText = "Ocultar"; }
+  else { inp.type = "password"; btn.innerText = "Mostrar"; }
+}
+function alternarAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  audioHabilitado = !audioHabilitado; silenciadoManual = false;
+  const btn = document.getElementById("btnSom");
+  if (audioHabilitado) {
+    btn.innerText = "Sirene Ativada (OK)"; btn.className = "btn-sm btn-ok";
+    if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
+    tocarBipeAlarme();
+  } else { btn.innerText = "Ativar Sirene PC/Celular"; btn.className = "btn-sm btn-warn"; }
+}
+function tocarBipeAlarme() {
+  if (!audioHabilitado || silenciadoManual || !audioCtx) return;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = "sawtooth"; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime); osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+}
+async function fazerLogin() {
+  document.getElementById("loginErro").innerText = "Conectando...";
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById("loginEmail").value.trim(),
+    password: document.getElementById("loginSenha").value.trim()
+  });
+  if (error) document.getElementById("loginErro").innerText = error.message;
+  else iniciarSessao();
+}
+async function sair() { await sb.auth.signOut(); location.reload(); }
+async function iniciarSessao() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  document.getElementById("viewLogin").classList.add("hidden");
+  document.getElementById("viewApp").classList.remove("hidden");
+  document.getElementById("txtUsuario").innerText = session.user.email;
+  const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", session.user.id).maybeSingle();
+  const roleVal = perfil ? (perfil.tipo || perfil.role || perfil.perfil || "") : "";
+  if (roleVal === "admin") {
+    isAdmin = true;
+    document.getElementById("badgePerfil").innerText = "ADMIN TECMANU";
+    document.getElementById("tabAdmin").classList.remove("hidden");
+    carregarAdminDados();
+  } else {
+    isAdmin = false;
+    document.getElementById("badgePerfil").innerText = "CLIENTE";
+  }
+  const hoje = new Date().toISOString().slice(0, 10);
+  document.getElementById("relInicio").value = hoje;
+  document.getElementById("relFim").value = hoje;
+  carregarPlacas();
+  setInterval(carregarPlacas, 5000);
+}
+function abrirAba(id, btn) {
+  ["abaMonitor", "abaRelatorios", "abaAdmin"].forEach(x => document.getElementById(x).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+}
+async function carregarPlacas() {
+  const { data: placas } = await sb.from("placas").select("*, clientes(nome)").order("device_id");
+  if (!placas) return;
+  placasCache = placas;
+  const container = document.getElementById("listaPlacas");
+  const selRel = document.getElementById("relPlaca");
+  const selAdm = document.getElementById("admPlaca");
+  const valRel = selRel.value;
+  container.innerHTML = "";
+  selRel.innerHTML = "";
+  selAdm.innerHTML = "";
+  let falhasAtivas = [];
+  placas.forEach(p => {
+    selRel.innerHTML += `<option value="${p.device_id}">${p.nome_local} (${p.device_id})</option>`;
+    selAdm.innerHTML += `<option value="${p.device_id}">${p.device_id} - ${p.nome_local}</option>`;
+    const st = p.ultimo_status || {};
+    const online = p.ultima_comunicacao && (Date.now() - new Date(p.ultima_comunicacao).getTime() < 25000);
+    const cli = p.clientes ? p.clientes.nome : "Sem cliente";
+    if (st.em_falha) falhasAtivas.push(`${p.nome_local} (${cli}): ${st.motivo_falha || 'DESARME'}`);
+    const nvCx = st.nivel_caixa_m ?? 0;
+    const nvCis = st.nivel_cisterna_m ?? 0;
+    const altCx = p.altura_total_caixa > 0 ? p.altura_total_caixa : 2.0;
+    const altCis = p.altura_total_cisterna > 0 ? p.altura_total_cisterna : 2.0;
+    const pctCx = Math.min(100, Math.max(0, Math.round((nvCx / altCx) * 100)));
+    const pctCis = Math.min(100, Math.max(0, Math.round((nvCis / altCis) * 100)));
+    const cisBaixa = nvCis <= (p.nivel_min_cisterna || 0);
+    container.innerHTML += `<div class="placa-card ${st.em_falha ? 'falha' : ''}">
+      <div class="placa-header"><div><strong>${p.nome_local}</strong><br><small style="color:var(--muted)">${cli} • ${p.device_id}</small></div><span class="badge ${online ? 'b-on' : 'b-off'}">${online ? 'ONLINE' : 'OFFLINE'}</span></div>
+      ${st.em_falha ? `<div style="background:#7f1d1d;color:#fecaca;padding:8px;border-radius:6px;font-weight:bold;font-size:13px;margin-bottom:10px;text-align:center;">DESARME: ${st.motivo_falha || 'FALHA'}</div>` : ''}
+      <div class="tanques-grid">
+        <div class="tanque-box">
+          <div class="tanque-titulo">Caixa d'Água</div>
+          <div class="tanque-corpo"><div class="tanque-agua" style="height:${pctCx}%"></div><div class="tanque-pct">${pctCx}%</div></div>
+          <div class="tanque-valor">${nvCx.toFixed(2)} m <small style="color:var(--muted);font-size:11px;">/ ${altCx.toFixed(1)}m</small></div>
+        </div>
+        <div class="tanque-box">
+          <div class="tanque-titulo">Cisterna</div>
+          <div class="tanque-corpo"><div class="tanque-agua ${cisBaixa ? 'baixo' : ''}" style="height:${pctCis}%"></div><div class="tanque-pct">${pctCis}%</div></div>
+          <div class="tanque-valor" style="color:${cisBaixa ? '#f87171' : '#38bdf8'}">${nvCis.toFixed(2)} m <small style="color:var(--muted);font-size:11px;">/ ${altCis.toFixed(1)}m</small></div>
+        </div>
+      </div>
+      <div class="metrics"><div>Temp. Tubo 1 <span>${(st.temp_1_c ?? 0).toFixed(1)} °C</span></div><div>Temp. Tubo 2 <span>${(st.temp_2_c ?? 0).toFixed(1)} °C</span></div></div>
+      <div class="fases-bar"><div>R: <strong>${(st.corrente_r_a ?? 0).toFixed(1)}A</strong></div><div>S: <strong>${(st.corrente_s_a ?? 0).toFixed(1)}A</strong></div><div>T: <strong>${(st.corrente_t_a ?? 0).toFixed(1)}A</strong></div></div>
+      <div class="motores-grid">
+        <div class="motor-box">
+          <span class="motor-nome">Motor 1</span>
+          <span class="st-pill ${st.motor_1_falha ? 'st-fal' : (st.motor_1_ligado ? 'st-lig' : 'st-des')}">${st.motor_1_falha ? 'FALHA' : (st.motor_1_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
+        </div>
+        <div class="motor-box">
+          <span class="motor-nome">Motor 2</span>
+          <span class="st-pill ${st.motor_2_falha ? 'st-fal' : (st.motor_2_ligado ? 'st-lig' : 'st-des')}">${st.motor_2_falha ? 'FALHA' : (st.motor_2_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
+        </div>
+      </div>
+      ${isAdmin ? `<div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>` : ''}
+    </div>`;
+  });
+  const banner = document.getElementById("bannerAlarmeGlobal");
+  if (falhasAtivas.length > 0) {
+    const res = falhasAtivas.join(" | ");
+    document.getElementById("txtDetalhesAlarme").innerText = res;
+    banner.classList.remove("hidden");
+    tocarBipeAlarme();
+    if (ultimaFalhaNotificada !== res) {
+      ultimaFalhaNotificada = res;
+      silenciadoManual = false;
+      if ("Notification" in window && Notification.permission === "granted") new Notification("ALARME TECMANU", { body: res });
+    }
+  } else {
+    banner.classList.add("hidden");
+    ultimaFalhaNotificada = "";
+    silenciadoManual = false;
+  }
+  if (valRel) selRel.value = valRel;
+}
+function abrirConfig(id) {
+  if (!isAdmin) return;
+  const p = placasCache.find(x => x.device_id === id);
+  if (!p) return;
+  document.getElementById("cfgTitulo").innerText = p.nome_local;
+  document.getElementById("cfgDeviceId").value = p.device_id;
+  document.getElementById("cfgAltCx").value = p.altura_total_caixa ?? 2.00;
+  document.getElementById("cfgAltCis").value = p.altura_total_cisterna ?? 2.00;
+  document.getElementById("cfgMinCis").value = p.nivel_min_cisterna ?? 0.40;
+  document.getElementById("cfgMaxCis").value = p.nivel_max_cisterna ?? 1.80;
+  document.getElementById("cfgMinCx").value = p.nivel_min_caixa ?? 1.00;
+  document.getElementById("cfgMaxCx").value = p.nivel_max_caixa ?? 4.80;
+  document.getElementById("cfgT1").value = p.temp_max_tubo1 ?? 65.0;
+  document.getElementById("cfgT2").value = p.temp_max_tubo2 ?? 65.0;
+  document.getElementById("cfgCorrMin").value = p.corrente_min_fase ?? 1.0;
+  document.getElementById("cfgCorr").value = p.corrente_max_fase ?? 125.0;
+  document.getElementById("modalConfig").classList.remove("hidden");
+}
+async function salvarParametrosPlaca() {
+  if (!isAdmin) return;
+  await sb.from("placas").update({
+    altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
