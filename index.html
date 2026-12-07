@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TECMANU AUTOMAÇÃO — Cloud</title>
+  <link rel="icon" type="image/png" href="Imagem1.png" />
+  <link rel="apple-touch-icon" href="Imagem1.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TECMANU Cloud" />
   <script>
     document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
   </script>
@@ -35,6 +40,7 @@
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .alarme-global { background: #991b1b; border: 2px solid #f87171; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; animation: piscar 1s infinite; }
     @keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+    @keyframes pulsar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
     .grid-placas { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
     .placa-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
     .placa-card.falha { border: 2px solid var(--err); box-shadow: 0 0 15px rgba(239, 68, 68, 0.35); }
@@ -44,25 +50,22 @@
     .b-off { background: rgba(239,68,68,0.2); color: #f87171; }
     .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
     .metrics div span { display: block; font-size: 17px; font-weight: bold; color: #38bdf8; }
-     .tanques-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
- .tanque-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
- .tanque-titulo { font-size: 12px; color: var(--muted); font-weight: bold; margin-bottom: 6px; text-transform: uppercase; }
- .tanque-corpo { position: relative; width: 76px; height: 92px; margin: 0 auto 8px; border: 3px solid #475569; border-top: 4px solid #64748b; border-radius: 4px 4px 10px 10px; background: #020617; overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
- .tanque-agua { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); transition: height 0.8s ease; }
- .tanque-agua.baixo { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
- .tanque-agua::after { content: ""; position: absolute; top: -4px; left: 0; right: 0; height: 6px; background: rgba(255,255,255,0.35); border-radius: 50%; }
- .tanque-pct { position: relative; z-index: 2; line-height: 86px; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px #000; }
- .tanque-valor { font-size: 16px; font-weight: bold; color: #38bdf8; }
- .led { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; background: #475569; }
- .led.on { background: #10b981; box-shadow: 0 0 8px #10b981; }
-        .motores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+    .tanques-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tanque-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .tanque-titulo { font-size: 12px; color: var(--muted); font-weight: bold; margin-bottom: 6px; text-transform: uppercase; }
+    .tanque-corpo { position: relative; width: 76px; height: 92px; margin: 0 auto 8px; border: 3px solid #475569; border-top: 4px solid #64748b; border-radius: 4px 4px 10px 10px; background: #020617; overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
+    .tanque-agua { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); transition: height 0.8s ease; }
+    .tanque-agua.baixo { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
+    .tanque-agua::after { content: ""; position: absolute; top: -4px; left: 0; right: 0; height: 6px; background: rgba(255,255,255,0.35); border-radius: 50%; }
+    .tanque-pct { position: relative; z-index: 2; line-height: 86px; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px #000; }
+    .tanque-valor { font-size: 16px; font-weight: bold; color: #38bdf8; }
+    .motores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
     .motor-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
     .motor-nome { font-size: 13px; font-weight: bold; color: var(--text); }
     .st-pill { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: bold; letter-spacing: 0.4px; }
     .st-lig { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
     .st-des { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid #475569; }
     .st-fal { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid #ef4444; animation: pulsar 1.2s infinite; }
-
     .fases-bar { display: flex; justify-content: space-between; background: #0f172a; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
@@ -82,7 +85,7 @@
 </head>
 <body>
 <div id="viewLogin" class="login-box">
-  <img src="logo.png" alt="Logo" class="logo-login" onerror="this.style.display='none'" />
+  <img src="Imagem1.png" alt="Logo" class="logo-login" onerror="this.style.display='none'" />
   <h2>TECMANU AUTOMAÇÃO</h2>
   <p style="text-align:center; color:var(--muted); font-size:13px;">Acesso ao Monitoramento Industrial</p>
   <label>E-mail</label><input type="email" id="loginEmail" placeholder="seu@email.com" />
@@ -95,278 +98,29 @@
   <p id="loginErro" style="color:var(--err); font-size:13px; text-align:center;"></p>
 </div>
 
-  <div id="viewApp" class="hidden">
+<div id="viewApp" class="hidden">
   <header>
     <div class="brand-box">
-      <img src="logo.png" alt="Logo" class="logo-header" onerror="this.style.display='none'" />
-      <div class="brand">TECMANU AUTOMAÇÃO <span id="roleBadge" class="badge b-on"></span></div>
+      <img src="Imagem1.png" alt="Logo" class="logo-header" onerror="this.style.display='none'" />
+      <div class="brand">TECMANU CLOUD <span id="badgePerfil" class="badge b-on">ADMIN</span></div>
     </div>
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <button id="btnSom" class="btn-sm btn-warn" onclick="alternarAudio()">Ativar Sirene PC/Celular</button>
-      <span id="userNome" style="font-size:13px; color:var(--muted);"></span>
+      <span id="txtUsuario" style="font-size:13px; color:var(--muted);"></span>
       <button class="btn-sm btn-danger" onclick="sair()">Sair</button>
     </div>
   </header>
   <div class="container">
     <div id="bannerAlarmeGlobal" class="alarme-global hidden">
-      <div><strong>ALERTA CRÍTICO DE FALHA ATIVO!</strong><br /><span id="txtDetalhesAlarme" style="font-size:13px;"></span></div>
-      <button class="btn-sm" style="background:#fff; color:#991b1b;" onclick="silenciadoManual=true">Silenciar Sirene</button>
+      <div><strong>ALERTA DE DESARME ATIVO!</strong><br><span id="txtDetalhesAlarme" style="font-size:13px;"></span></div>
+      <button class="btn-sm" style="background:#fff; color:#991b1b;" onclick="silenciadoManual=true">Silenciar Alarme</button>
     </div>
     <div class="tabs">
-      <button class="tab active" onclick="abrirAba('abaMonitor', this)">Monitoramento em Tempo Real</button>
-      <button class="tab" onclick="abrirAba('abaRelatorios', this)">Relatórios (Funcionamento &amp; Falhas)</button>
-      <button id="tabAdmin" class="tab hidden" onclick="abrirAba('abaAdmin', this)">Cadastro de Clientes &amp; Placas</button>
+      <button class="tab active" onclick="abrirAba('abaMonitor', this)">Monitoramento ao Vivo</button>
+      <button class="tab" onclick="abrirAba('abaRelatorios', this)">Relatórios & PDF</button>
+      <button id="tabAdmin" class="tab hidden" onclick="abrirAba('abaAdmin', this)">Cadastro de Clientes & Placas</button>
     </div>
     <div id="abaMonitor"><div id="listaPlacas" class="grid-placas"></div></div>
     <div id="abaRelatorios" class="hidden">
-      <div class="panel no-print">
-        <h3 style="margin-top:0;">Emissão de Relatórios</h3>
-        <div class="filters">
-          <div><label>Equipamento / Placa</label><select id="relPlaca"></select></div>
-          <div><label>Data Inicial</label><input type="date" id="relInicio" /></div>
-          <div><label>Data Final</label><input type="date" id="relFim" /></div>
-          <div><button class="btn-primary" onclick="gerarRelatorio()">Gerar Relatório</button></div>
-        </div>
-      </div>
-      <div id="resultadoRelatorio" class="hidden">
-        <div class="panel">
-          <div class="print-header">
-            <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
-            <div style="text-align:right;"><strong style="font-size:18px;">TECMANU AUTOMAÇÃO</strong><br /><small>Relatório Técnico de Operação e Falhas</small></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <h3 style="margin:0;">Resumo Operacional &amp; Eventos</h3>
-            <div class="no-print" style="display:flex; gap:8px;">
-              <button class="btn-sm btn-ok" onclick="exportarCSV()">Exportar Excel (CSV)</button>
-              <button class="btn-sm btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
-            </div>
-          </div>
-          <div id="resumoMetricas" class="metrics" style="margin-top:14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));"></div>
-          <h4>Histórico de Falhas e Desarmes no Período</h4>
-          <table><thead><tr><th>Data / Hora</th><th>Tipo</th><th>Motivo</th></tr></thead><tbody id="tabelaEventos"></tbody></table>
-          <h4 style="margin-top:20px;">Amostragem de Leituras</h4>
-          <table><thead><tr><th>Data / Hora</th><th>Caixa</th><th>Cisterna</th><th>T1 / T2</th><th>Fases R/S/T</th><th>Motores</th></tr></thead><tbody id="tabelaHistorico"></tbody></table>
-        </div>
-      </div>
-    </div>
-    <div id="abaAdmin" class="hidden">
-      <div class="grid-placas">
-        <div class="panel">
-          <h3 style="margin-top:0;">1. Cadastrar Novo Cliente</h3>
-          <label>Nome da Empresa</label><input type="text" id="cliNome" />
-          <label>CNPJ / CPF</label><input type="text" id="cliDoc" />
-          <label>Telefone</label><input type="text" id="cliTel" />
-          <button class="btn-primary" onclick="cadastrarCliente()">Salvar Cliente</button>
-        </div>
-        <div class="panel">
-          <h3 style="margin-top:0;">2. Vincular Placa a um Cliente</h3>
-          <label>Placa</label><select id="admPlaca"></select>
-          <label>Cliente</label><select id="admCliente"></select>
-          <label>Nome do Local</label><input type="text" id="admLocal" />
-          <button class="btn-primary" onclick="vincularPlaca()">Vincular Placa</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<div id="modalConfig" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; padding:16px;">
-  <div class="panel" style="max-width:420px; width:100%;">
-    <h3 style="margin-top:0;">Parâmetros: <span id="cfgTitulo"></span></h3>
-    <input type="hidden" id="cfgDeviceId" />
-        <label>Altura Total Caixa d'Água (m)</label><input type="number" step="0.05" id="cfgAltCx" />
-    <label>Altura Total Cisterna (m)</label><input type="number" step="0.05" id="cfgAltCis" />
-    <label>Nível Mínimo Cisterna (m)</label><input type="number" step="0.05" id="cfgMinCis" />
-    <label>Nível Máximo Caixa (m)</label><input type="number" step="0.05" id="cfgMaxCx" />
-    <label>Temp. Máxima Tubo 1 (°C)</label><input type="number" step="0.5" id="cfgT1" />
-    <label>Temp. Máxima Tubo 2 (°C)</label><input type="number" step="0.5" id="cfgT2" />
-        <label>Corrente Mínima por Fase — Motor Ligado (A)</label><input type="number" step="0.1" id="cfgCorrMin" />
-    <label>Corrente Máxima por Fase (A)</label><input type="number" step="1" id="cfgCorr" />
-    <div style="display:flex; gap:8px;">
-      <button class="btn-primary" onclick="salvarParametrosPlaca()">Salvar na Nuvem</button>
-      <button class="btn-danger" onclick="document.getElementById('modalConfig').classList.add('hidden')">Cancelar</button>
-    </div>
-  </div>
-</div>
-<script>
-const URL_SB = "https://" + "nczfrabqfhjtajgvqejy." + "supabase.co";
-const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jemZyYWJxZmhqdGFqZ3ZxZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDg1NTMsImV4cCI6MjExMjA4NDU1M30.lsUcnfOM-z-lVgNafS2mgChuFAVAJZP5F3_vONA0d-8";
-const sb = window.supabase.createClient(URL_SB, KEY_SB);
-let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "";
-
-function alternarSenha() {
-  const inp = document.getElementById("loginSenha");
-  const btn = document.querySelector(".btn-ver");
-  if (inp.type === "password") { inp.type = "text"; btn.innerText = "Ocultar"; }
-  else { inp.type = "password"; btn.innerText = "Mostrar"; }
-}
-function alternarAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  audioHabilitado = !audioHabilitado; silenciadoManual = false;
-  const btn = document.getElementById("btnSom");
-  if (audioHabilitado) {
-    btn.innerText = "Sirene Ativada (OK)"; btn.className = "btn-sm btn-ok";
-    if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
-    tocarBipeAlarme();
-  } else { btn.innerText = "Ativar Sirene PC/Celular"; btn.className = "btn-sm btn-warn"; }
-}
-function tocarBipeAlarme() {
-  if (!audioHabilitado || silenciadoManual || !audioCtx) return;
-  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  osc.type = "sawtooth"; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.25, audioCtx.currentTime); osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(); osc.stop(audioCtx.currentTime + 0.4);
-}
-async function fazerLogin() {
-  document.getElementById("loginErro").innerText = "Conectando...";
-  const { error } = await sb.auth.signInWithPassword({
-    email: document.getElementById("loginEmail").value.trim(),
-    password: document.getElementById("loginSenha").value.trim()
-  });
-  if (error) document.getElementById("loginErro").innerText = error.message;
-  else iniciarSessao();
-}
-async function sair() { await sb.auth.signOut(); location.reload(); }
-async function iniciarSessao() {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return;
-  const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", user.id).single();
-  if (!perfil) return alert("Perfil não encontrado.");
-  document.getElementById("viewLogin").classList.add("hidden");
-  document.getElementById("viewApp").classList.remove("hidden");
-  document.getElementById("userNome").innerText = perfil.nome;
-  document.getElementById("roleBadge").innerText = perfil.role === "admin" ? "ADMIN GERAL" : "CLIENTE";
-  if (perfil.role === "admin") { document.getElementById("tabAdmin").classList.remove("hidden"); carregarAdminDados(); }
-  document.getElementById("relInicio").value = new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
-  document.getElementById("relFim").value = new Date().toISOString().split("T")[0];
-  carregarPlacas(); setInterval(carregarPlacas, 5000);
-}
-function abrirAba(id, btn) {
-  ["abaMonitor", "abaRelatorios", "abaAdmin"].forEach(x => document.getElementById(x).classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); btn.classList.add("active");
-}
-async function carregarPlacas() {
-  const { data: placas } = await sb.from("placas").select("*, clientes(nome)").order("device_id");
-  if (!placas) return;
-  placasCache = placas;
-  const container = document.getElementById("listaPlacas"), selRel = document.getElementById("relPlaca"), selAdm = document.getElementById("admPlaca");
-  const valRel = selRel.value; container.innerHTML = ""; selRel.innerHTML = ""; selAdm.innerHTML = "";
-  let falhasAtivas = [];
-  placas.forEach(p => {
-    selRel.innerHTML += `<option value="${p.device_id}">${p.nome_local} (${p.device_id})</option>`;
-    selAdm.innerHTML += `<option value="${p.device_id}">${p.device_id} - ${p.nome_local}</option>`;
-    const st = p.ultimo_status || {}, online = p.ultima_comunicacao && (Date.now() - new Date(p.ultima_comunicacao).getTime() < 25000);
-    const cli = p.clientes ? p.clientes.nome : "Sem cliente";
-    if (st.em_falha) falhasAtivas.push(`${p.nome_local} (${cli}): ${st.motivo_falha || 'DESARME'}`);
-        const nvCx = st.nivel_caixa_m ?? 0, nvCis = st.nivel_cisterna_m ?? 0;
-    const altCx = p.altura_total_caixa > 0 ? p.altura_total_caixa : 2.0;
-    const altCis = p.altura_total_cisterna > 0 ? p.altura_total_cisterna : 2.0;
-    const pctCx = Math.min(100, Math.max(0, Math.round((nvCx / altCx) * 100)));
-    const pctCis = Math.min(100, Math.max(0, Math.round((nvCis / altCis) * 100)));
-    const cisBaixa = nvCis <= (p.nivel_min_cisterna || 0);
-    container.innerHTML += `<div class="placa-card ${st.em_falha ? 'falha' : ''}">
-      <div class="placa-header"><div><strong>${p.nome_local}</strong><br><small style="color:var(--muted)">${cli} • ${p.device_id}</small></div><span class="badge ${online ? 'b-on' : 'b-off'}">${online ? 'ONLINE' : 'OFFLINE'}</span></div>
-      ${st.em_falha ? `<div style="background:#7f1d1d;color:#fecaca;padding:8px;border-radius:6px;font-weight:bold;font-size:13px;margin-bottom:10px;text-align:center;">DESARME: ${st.motivo_falha || 'FALHA'}</div>` : ''}
-      <div class="tanques-grid">
-        <div class="tanque-box">
-          <div class="tanque-titulo">Caixa d'Água</div>
-          <div class="tanque-corpo"><div class="tanque-agua" style="height:${pctCx}%"></div><div class="tanque-pct">${pctCx}%</div></div>
-          <div class="tanque-valor">${nvCx.toFixed(2)} m <small style="color:var(--muted);font-size:11px;">/ ${altCx.toFixed(1)}m</small></div>
-        </div>
-        <div class="tanque-box">
-          <div class="tanque-titulo">Cisterna</div>
-          <div class="tanque-corpo"><div class="tanque-agua ${cisBaixa ? 'baixo' : ''}" style="height:${pctCis}%"></div><div class="tanque-pct">${pctCis}%</div></div>
-          <div class="tanque-valor" style="color:${cisBaixa ? '#f87171' : '#38bdf8'}">${nvCis.toFixed(2)} m <small style="color:var(--muted);font-size:11px;">/ ${altCis.toFixed(1)}m</small></div>
-        </div>
-      </div>
-      <div class="metrics"><div>Temp. Tubo 1 <span>${(st.temp_1_c ?? 0).toFixed(1)} °C</span></div><div>Temp. Tubo 2 <span>${(st.temp_2_c ?? 0).toFixed(1)} °C</span></div></div>
-      <div class="fases-bar"><div>R: <strong>${(st.corrente_r_a ?? 0).toFixed(1)}A</strong></div><div>S: <strong>${(st.corrente_s_a ?? 0).toFixed(1)}A</strong></div><div>T: <strong>${(st.corrente_t_a ?? 0).toFixed(1)}A</strong></div></div>
-            <div class="motores-grid">
-        <div class="motor-box">
-          <span class="motor-nome">Motor 1</span>
-          <span class="st-pill ${st.motor_1_falha ? 'st-fal' : (st.motor_1_ligado ? 'st-lig' : 'st-des')}">${st.motor_1_falha ? 'FALHA' : (st.motor_1_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
-        </div>
-        <div class="motor-box">
-          <span class="motor-nome">Motor 2</span>
-          <span class="st-pill ${st.motor_2_falha ? 'st-fal' : (st.motor_2_ligado ? 'st-lig' : 'st-des')}">${st.motor_2_falha ? 'FALHA' : (st.motor_2_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
-        </div>
-      </div>
-      <div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div></div>`;});
-
-  const banner = document.getElementById("bannerAlarmeGlobal");
-  if (falhasAtivas.length > 0) {
-    const res = falhasAtivas.join(" | "); document.getElementById("txtDetalhesAlarme").innerText = res; banner.classList.remove("hidden"); tocarBipeAlarme();
-    if (ultimaFalhaNotificada !== res) { ultimaFalhaNotificada = res; silenciadoManual = false; if ("Notification" in window && Notification.permission === "granted") new Notification("ALARME TECMANU", { body: res }); }
-  } else { banner.classList.add("hidden"); ultimaFalhaNotificada = ""; silenciadoManual = false; }
-  if (valRel) selRel.value = valRel;
-}
-function abrirConfig(id) {
-  const p = placasCache.find(x => x.device_id === id);
-  if (!p) return;
-  document.getElementById("cfgTitulo").innerText = p.nome_local;
-  document.getElementById("cfgDeviceId").value = p.device_id;
-  document.getElementById("cfgAltCx").value = p.altura_total_caixa ?? 2.00;
-  document.getElementById("cfgAltCis").value = p.altura_total_cisterna ?? 2.00;
-  document.getElementById("cfgMinCis").value = p.nivel_min_cisterna;
-  document.getElementById("cfgMaxCx").value = p.nivel_max_caixa;
-  document.getElementById("cfgT1").value = p.temp_max_tubo1;
-  document.getElementById("cfgT2").value = p.temp_max_tubo2;
-  document.getElementById("cfgCorrMin").value = p.corrente_min_fase ?? 1.0;
-  document.getElementById("cfgCorr").value = p.corrente_max_fase;
-  document.getElementById("modalConfig").classList.remove("hidden");
-}
-
-async function salvarParametrosPlaca() {
-  await sb.from("placas").update({
-    altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
-    altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
-    nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value),
-    nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value),
-    temp_max_tubo1: Number(document.getElementById("cfgT1").value),
-    temp_max_tubo2: Number(document.getElementById("cfgT2").value),
-    corrente_min_fase: Number(document.getElementById("cfgCorrMin").value),
-    corrente_max_fase: Number(document.getElementById("cfgCorr").value)
-  }).eq("device_id", document.getElementById("cfgDeviceId").value);
-  document.getElementById("modalConfig").classList.add("hidden");
-  alert("Salvo!");
-  carregarPlacas();
-}
-async function carregarAdminDados() {
-  const { data } = await sb.from("clientes").select("*").order("nome");
-  const sel = document.getElementById("admCliente"); sel.innerHTML = "<option value=''>-- Selecione --</option>";
-  (data || []).forEach(c => sel.innerHTML += `<option value="${c.id}">${c.nome}</option>`);
-}
-async function cadastrarCliente() {
-  const nome = document.getElementById("cliNome").value; if (!nome) return alert("Informe o nome.");
-  await sb.from("clientes").insert({ nome, documento: document.getElementById("cliDoc").value, telefone: document.getElementById("cliTel").value });
-  alert("Cadastrado!"); document.getElementById("cliNome").value = ""; carregarAdminDados();
-}
-async function vincularPlaca() {
-  await sb.from("placas").update({ cliente_id: document.getElementById("admCliente").value || null, nome_local: document.getElementById("admLocal").value }).eq("device_id", document.getElementById("admPlaca").value);
-  alert("Vinculado!"); carregarPlacas();
-}
-async function gerarRelatorio() {
-  const id = document.getElementById("relPlaca").value, ini = document.getElementById("relInicio").value + "T00:00:00Z", fim = document.getElementById("relFim").value + "T23:59:59Z";
-  const { data: ev } = await sb.from("eventos_falhas").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false });
-  const { data: hist } = await sb.from("telemetria_historico").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false }).limit(500);
-  historicoRelatorio = hist || []; document.getElementById("resultadoRelatorio").classList.remove("hidden");
-  const desarmes = (ev || []).filter(e => e.tipo_evento === "DESARME").length;
-  const hM1 = ((historicoRelatorio.filter(h => h.motor_1_ligado).length * 5) / 3600).toFixed(2);
-  const hM2 = ((historicoRelatorio.filter(h => h.motor_2_ligado).length * 5) / 3600).toFixed(2);
-  document.getElementById("resumoMetricas").innerHTML = `<div>Desarmes <span style="color:var(--err)">${desarmes}</span></div><div>Motor 1 <span>${hM1} h</span></div><div>Motor 2 <span>${hM2} h</span></div><div>Registros <span>${historicoRelatorio.length}</span></div>`;
-  const tbEv = document.getElementById("tabelaEventos"); tbEv.innerHTML = (ev && ev.length) ? "" : "<tr><td colspan='3'>Sem falhas no período.</td></tr>";
-  (ev || []).forEach(e => tbEv.innerHTML += `<tr><td>${new Date(e.criado_em).toLocaleString('pt-BR')}</td><td><strong>${e.tipo_evento}</strong></td><td>${e.motivo || '-'}</td></tr>`);
-  const tbH = document.getElementById("tabelaHistorico"); tbH.innerHTML = "";
-  historicoRelatorio.slice(0, 50).forEach(h => tbH.innerHTML += `<tr><td>${new Date(h.criado_em).toLocaleString('pt-BR')}</td><td>${h.nivel_caixa_m}m</td><td>${h.nivel_cisterna_m}m</td><td>${h.temp_1_c}°/${h.temp_2_c}°</td><td>${h.corrente_r_a}/${h.corrente_s_a}/${h.corrente_t_a}A</td><td>M1:${h.motor_1_ligado?'ON':'OFF'} M2:${h.motor_2_ligado?'ON':'OFF'}</td></tr>`);
-}
-function exportarCSV() {
-  if (!historicoRelatorio.length) return alert("Gere um relatório primeiro.");
-  let csv = "Data;Caixa_m;Cisterna_m;Temp1;Temp2;CorrR;CorrS;CorrT;M1;M2;Falha;Motivo\n";
-  historicoRelatorio.forEach(h => csv += `${new Date(h.criado_em).toLocaleString('pt-BR')};${h.nivel_caixa_m};${h.nivel_cisterna_m};${h.temp_1_c};${h.temp_2_c};${h.corrente_r_a};${h.corrente_s_a};${h.corrente_t_a};${h.motor_1_ligado};${h.motor_2_ligado};${h.em_falha};${h.motivo_falha||''}\n`);
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "Relatorio_TECMANU.csv"; a.click();
-}
-iniciarSessao();
-</script>
-</body>
-</html>
+      <div class="panel">
+        <div class="print-header">
