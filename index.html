@@ -303,15 +303,32 @@ async function carregarPlacas() {
 }
 function abrirConfig(id) {
   const p = placasCache.find(x => x.device_id === id); if (!p) return;
-  document.getElementById("cfgTitulo").innerText = p.nome_local; document.getElementById("cfgDeviceId").value = p.device_id;
-  document.getElementById("cfgAltCx").value = p.altura_total_caixa ?? 2.00; document.getElementById("cfgAltCis").value = p.altura_total_cisterna ?? 2.00;
-  document.getElementById("cfgMinCis").value = p.nivel_min_cisterna; document.getElementById("cfgMaxCx").value = p.nivel_max_caixa;
-  document.getElementById("cfgT1").value = p.temp_max_tubo1; document.getElementById("cfgT2").value = p.temp_max_tubo2; document.getElementById("cfgCorr").value = p.corrente_max_fase;
+  document.getElementById("cfgTitulo").innerText = p.nome_local;
+  document.getElementById("cfgDeviceId").value = p.device_id;
+  document.getElementById("cfgAltCx").value = p.altura_total_caixa ?? 2.00;
+  document.getElementById("cfgAltCis").value = p.altura_total_cisterna ?? 2.00;
+  document.getElementById("cfgMinCis").value = p.nivel_min_cisterna;
+  document.getElementById("cfgMaxCx").value = p.nivel_max_caixa;
+  document.getElementById("cfgT1").value = p.temp_max_tubo1;
+  document.getElementById("cfgT2").value = p.temp_max_tubo2;
+  document.getElementById("cfgCorrMin").value = p.corrente_min_fase ?? 1.0;
+  document.getElementById("cfgCorr").value = p.corrente_max_fase;
   document.getElementById("modalConfig").classList.remove("hidden");
 }
 async function salvarParametrosPlaca() {
-  await sb.from("placas").update({ altura_total_caixa: Number(document.getElementById("cfgAltCx").value), altura_total_cisterna: Number(document.getElementById("cfgAltCis").value), nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value), nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value), temp_max_tubo1: Number(document.getElementById("cfgT1").value), temp_max_tubo2: Number(document.getElementById("cfgT2").value), corrente_max_fase: Number(document.getElementById("cfgCorr").value) }).eq("device_id", document.getElementById("cfgDeviceId").value);
-  document.getElementById("modalConfig").classList.add("hidden"); alert("Salvo!"); carregarPlacas();
+  await sb.from("placas").update({
+    altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
+    altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
+    nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value),
+    nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value),
+    temp_max_tubo1: Number(document.getElementById("cfgT1").value),
+    temp_max_tubo2: Number(document.getElementById("cfgT2").value),
+    corrente_min_fase: Number(document.getElementById("cfgCorrMin").value),
+    corrente_max_fase: Number(document.getElementById("cfgCorr").value)
+  }).eq("device_id", document.getElementById("cfgDeviceId").value);
+  document.getElementById("modalConfig").classList.add("hidden");
+  alert("Salvo!");
+  carregarPlacas();
 }
 async function carregarAdminDados() {
   const { data } = await sb.from("clientes").select("*").order("nome");
