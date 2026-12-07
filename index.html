@@ -293,7 +293,7 @@ async function carregarPlacas() {
         </div>
       </div>
       <div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>
-  });
+  };
   const banner = document.getElementById("bannerAlarmeGlobal");
   if (falhasAtivas.length > 0) {
     const res = falhasAtivas.join(" | "); document.getElementById("txtDetalhesAlarme").innerText = res; banner.classList.remove("hidden"); tocarBipeAlarme();
