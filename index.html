@@ -292,8 +292,9 @@ async function carregarPlacas() {
           <span class="st-pill ${st.motor_2_falha ? 'st-fal' : (st.motor_2_ligado ? 'st-lig' : 'st-des')}">${st.motor_2_falha ? 'FALHA' : (st.motor_2_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
         </div>
       </div>
-      <div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>
-  };
+      <div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>`;
+  });
+
   const banner = document.getElementById("bannerAlarmeGlobal");
   if (falhasAtivas.length > 0) {
     const res = falhasAtivas.join(" | "); document.getElementById("txtDetalhesAlarme").innerText = res; banner.classList.remove("hidden"); tocarBipeAlarme();
