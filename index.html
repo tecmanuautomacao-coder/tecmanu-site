@@ -181,6 +181,7 @@
     <label>Nível Crítico Caixa — Alarme Baixo (m)</label><input type="number" step="0.05" id="cfgCritCx" />
     <label>Nível Mínimo Caixa — Liga Bomba (m)</label><input type="number" step="0.05" id="cfgMinCx" />
     <label>Nível Máximo Caixa — Desliga Bomba (m)</label><input type="number" step="0.05" id="cfgMaxCx" />
+    <label>Nível Máximo Caixa — Alarme Transbordo (m)</label><input type="number" step="0.05" id="cfgTransbCx" />
     <label>Sensor de Temperatura RS-485</label>
     <select id="cfgUsarTemp">
       <option value="true">ATIVADO (Monitorar Temperatura)</option>
@@ -352,6 +353,7 @@ function abrirConfig(id) {
   document.getElementById("cfgCritCx").value = p.nivel_critico_caixa ?? 0.15;
   document.getElementById("cfgMinCx").value = p.nivel_min_caixa ?? 1.00;
   document.getElementById("cfgMaxCx").value = p.nivel_max_caixa ?? 4.80;
+  document.getElementById("cfgTransbCx").value = p.nivel_transbordo_caixa ?? 4.90;
   document.getElementById("cfgUsarTemp").value = (p.usar_sensor_temp === false) ? "false" : "true";
   document.getElementById("cfgT1").value = p.temp_max_tubo1 ?? 65.0;
   document.getElementById("cfgT2").value = p.temp_max_tubo2 ?? 65.0;
@@ -368,6 +370,7 @@ function abrirConfig(id) {
     nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value),
         altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
     nivel_max_cisterna: Number(document.getElementById("cfgMaxCis").value),
+    nivel_transbordo_caixa: Number(document.getElementById("cfgTransbCx").value),
     nivel_min_caixa: Number(document.getElementById("cfgMinCx").value),
     nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value),
     temp_max_tubo1: Number(document.getElementById("cfgT1").value),
