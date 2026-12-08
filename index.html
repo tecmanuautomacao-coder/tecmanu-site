@@ -178,6 +178,7 @@
     <label>Altura Total Cisterna (m)</label><input type="number" step="0.05" id="cfgAltCis" />
     <label>Nível Mínimo Cisterna — Alarme Seco (m)</label><input type="number" step="0.05" id="cfgMinCis" />
     <label>Nível Máximo Cisterna — Alarme Cheio (m)</label><input type="number" step="0.05" id="cfgMaxCis" />
+    <label>Nível Crítico Caixa — Alarme Baixo (m)</label><input type="number" step="0.05" id="cfgCritCx" />
     <label>Nível Mínimo Caixa — Liga Bomba (m)</label><input type="number" step="0.05" id="cfgMinCx" />
     <label>Nível Máximo Caixa — Desliga Bomba (m)</label><input type="number" step="0.05" id="cfgMaxCx" />
     <label>Sensor de Temperatura RS-485</label>
@@ -348,6 +349,7 @@ function abrirConfig(id) {
   document.getElementById("cfgAltCis").value = p.altura_total_cisterna ?? 2.00;
   document.getElementById("cfgMinCis").value = p.nivel_min_cisterna ?? 0.40;
   document.getElementById("cfgMaxCis").value = p.nivel_max_cisterna ?? 1.80;
+  document.getElementById("cfgCritCx").value = p.nivel_critico_caixa ?? 0.15;
   document.getElementById("cfgMinCx").value = p.nivel_min_caixa ?? 1.00;
   document.getElementById("cfgMaxCx").value = p.nivel_max_caixa ?? 4.80;
   document.getElementById("cfgUsarTemp").value = (p.usar_sensor_temp === false) ? "false" : "true";
@@ -360,6 +362,7 @@ function abrirConfig(id) {
     async function salvarParametrosPlaca() {
   if (!isAdmin) return;
   await sb.from("placas").update({
+    nivel_critico_caixa: Number(document.getElementById("cfgCritCx").value),
     usar_sensor_temp: document.getElementById("cfgUsarTemp").value === "true",
     altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
     nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value),
