@@ -180,6 +180,11 @@
     <label>Nível Máximo Cisterna — Alarme Cheio (m)</label><input type="number" step="0.05" id="cfgMaxCis" />
     <label>Nível Mínimo Caixa — Liga Bomba (m)</label><input type="number" step="0.05" id="cfgMinCx" />
     <label>Nível Máximo Caixa — Desliga Bomba (m)</label><input type="number" step="0.05" id="cfgMaxCx" />
+    <label>Sensor de Temperatura RS-485</label>
+    <select id="cfgUsarTemp">
+      <option value="true">ATIVADO (Monitorar Temperatura)</option>
+      <option value="false">DESATIVADO (Ignorar na Bancada / Sem Sensor)</option>
+    </select>
     <label>Temperatura Máxima Tubo 1 (°C)</label><input type="number" step="0.5" id="cfgT1" />
     <label>Temperatura Máxima Tubo 2 (°C)</label><input type="number" step="0.5" id="cfgT2" />
     <label>Corrente Mínima por Fase — Motor Ligado (A)</label><input type="number" step="0.1" id="cfgCorrMin" />
@@ -345,6 +350,7 @@ function abrirConfig(id) {
   document.getElementById("cfgMaxCis").value = p.nivel_max_cisterna ?? 1.80;
   document.getElementById("cfgMinCx").value = p.nivel_min_caixa ?? 1.00;
   document.getElementById("cfgMaxCx").value = p.nivel_max_caixa ?? 4.80;
+  document.getElementById("cfgUsarTemp").value = (p.usar_sensor_temp === false) ? "false" : "true";
   document.getElementById("cfgT1").value = p.temp_max_tubo1 ?? 65.0;
   document.getElementById("cfgT2").value = p.temp_max_tubo2 ?? 65.0;
   document.getElementById("cfgCorrMin").value = p.corrente_min_fase ?? 1.0;
@@ -353,6 +359,7 @@ function abrirConfig(id) {
 }
 async function salvarParametrosPlaca() {
   if (!isAdmin) return;
+  usar_sensor_temp: document.getElementById("cfgUsarTemp").value === "true",
   await sb.from("placas").update({
     altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
         altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
