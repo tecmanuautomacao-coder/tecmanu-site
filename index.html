@@ -357,13 +357,13 @@ function abrirConfig(id) {
   document.getElementById("cfgCorr").value = p.corrente_max_fase ?? 125.0;
   document.getElementById("modalConfig").classList.remove("hidden");
 }
-async function salvarParametrosPlaca() {
+    async function salvarParametrosPlaca() {
   if (!isAdmin) return;
-  usar_sensor_temp: document.getElementById("cfgUsarTemp").value === "true",
   await sb.from("placas").update({
+    usar_sensor_temp: document.getElementById("cfgUsarTemp").value === "true",
     altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
-        altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
     nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value),
+        altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
     nivel_max_cisterna: Number(document.getElementById("cfgMaxCis").value),
     nivel_min_caixa: Number(document.getElementById("cfgMinCx").value),
     nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value),
