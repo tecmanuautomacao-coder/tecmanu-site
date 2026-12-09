@@ -319,7 +319,10 @@ async function carregarPlacas() {
           <span class="st-pill ${st.motor_2_falha ? 'st-fal' : (st.motor_2_ligado ? 'st-lig' : 'st-des')}">${st.motor_2_falha ? 'FALHA' : (st.motor_2_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
         </div>
       </div>
-      ${isAdmin ? `<div style="text-align:right;"><button class="btn-sm btn-primary" onclick="abrirConfig('${p.device_id}')">Parâmetros</button></div>` : ''}
+      ${isAdmin ? `<div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-sm btn-danger" onclick="excluirPlaca('${p.device_id}', '${p.nome_local}')">Excluir</button>
+        <button class="btn-sm btn-primary" style="width:auto;" onclick="abrirConfig('${p.device_id}')">Parâmetros</button>
+      </div>` : ''}
     </div>`;
   });
   const banner = document.getElementById("bannerAlarmeGlobal");
@@ -430,6 +433,22 @@ function exportarCSV() {
   a.download = "Relatorio_TECMANU.csv";
   a.click();
 }
+async function excluirPlaca(deviceId, nomeLocal) {
+  if (!isAdmin) return;
+  if (!confirm(`Tem certeza que deseja EXCLUIR permanentemente a placa "${nomeLocal}" (${deviceId}) e todo o histórico dela?`)) return;
+
+  await sb.from("eventos_falhas").delete().eq("device_id", deviceId);
+  await sb.from("telemetria_historico").delete().eq("device_id", deviceId);
+  const { error } = await sb.from("placas").delete().eq("device_id", deviceId);
+
+  if (error) {
+    alert("Erro ao excluir placa: " + error.message);
+  } else {
+    alert("Placa excluída com sucesso!");
+    carregarPlacas();
+  }
+}
+
 iniciarSessao();
 </script>
 </body>
