@@ -404,14 +404,13 @@ async function carregarGraficoAgua(periodo) {
 
   const ctx = document.getElementById("graficoAgua").getContext("2d");
   if (chartInst) chartInst.destroy();
-  chartInst = new Chart(ctx, {
+    chartInst = new Chart(ctx, {
     type: 'bar',
     data: {
       labels: labels.length ? labels : ['Sem bombeamento no período'],
-        datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores : new Array(0), backgroundColor: '#0284c7', borderRadius: 6 }]
+      datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores : new Array(0), backgroundColor: '#0284c7', borderRadius: 6 }]
+    },
     options: {
-      responsive: true, maintainAspectRatio: false,
-      scales: {
         x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
         y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' }, beginAtZero: true }
       },
