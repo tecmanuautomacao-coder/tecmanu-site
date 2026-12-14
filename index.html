@@ -237,11 +237,26 @@
     </div>
   </div>
 </div>
-<script>
+  <script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 const URL_SB = "https://" + "nczfrabqfhjtajgvqejy." + "supabase.co";
 const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jemZyYWJxZmhqdGFqZ3ZxZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDg1NTMsImV4cCI6MjExMjA4NDU1M30.lsUcnfOM-z-lVgNafS2mgChuFAVAJZP5F3_vONA0d-8";
 const sb = window.supabase.createClient(URL_SB, KEY_SB);
-let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "", isAdmin = false, chartInst = null, periodoAtual = 'dia';
+let placasCache = [], historicoRelatorio = [], audioHabilitado = localStorage.getItem("tecmanu_sirene") === "true", silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "", isAdmin = false, chartInst = null, periodoAtual = 'dia';
+
+function atualizarBotaoSirene() {
+  const btn = document.getElementById("btnSom");
+  if (!btn) return;
+  if (audioHabilitado) { btn.innerText = "Sirene Ativada (OK)"; btn.className = "btn-sm btn-ok"; }
+  else { btn.innerText = "Ativar Sirene PC/Celular"; btn.className = "btn-sm btn-warn"; }
+}
+function destravarAudio() {
+  if (!audioHabilitado) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+document.addEventListener("click", destravarAudio);
+document.addEventListener("touchstart", destravarAudio);
 
 function alternarSenha() {
   const inp = document.getElementById("loginSenha");
@@ -250,18 +265,20 @@ function alternarSenha() {
   else { inp.type = "password"; btn.innerText = "Mostrar"; }
 }
 function alternarAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  audioHabilitado = !audioHabilitado; silenciadoManual = false;
-  const btn = document.getElementById("btnSom");
+  audioHabilitado = !audioHabilitado;
+  localStorage.setItem("tecmanu_sirene", audioHabilitado ? "true" : "false");
+  silenciadoManual = false;
+  atualizarBotaoSirene();
   if (audioHabilitado) {
-    btn.innerText = "Sirene Ativada (OK)"; btn.className = "btn-sm btn-ok";
+    destravarAudio();
     if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
     tocarBipeAlarme();
-  } else { btn.innerText = "Ativar Sirene PC/Celular"; btn.className = "btn-sm btn-warn"; }
+  }
 }
 function tocarBipeAlarme() {
-  if (!audioHabilitado || silenciadoManual || !audioCtx) return;
+  if (!audioHabilitado || silenciadoManual) return;
+  destravarAudio();
+  if (!audioCtx || audioCtx.state !== 'running') return;
   const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
   osc.type = "sawtooth"; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
   gain.gain.setValueAtTime(0.25, audioCtx.currentTime); osc.connect(gain); gain.connect(audioCtx.destination);
@@ -281,9 +298,10 @@ async function iniciarSessao() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return;
   document.getElementById("viewLogin").classList.add("hidden");
+    document.getElementById("viewLogin").classList.add("hidden");
   document.getElementById("viewApp").classList.remove("hidden");
+  atualizarBotaoSirene();
   document.getElementById("txtUsuario").innerText = session.user.email;
-  const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", session.user.id).maybeSingle();
   const roleVal = perfil ? (perfil.tipo || perfil.role || perfil.perfil || "") : "";
   if (roleVal === "admin") {
     isAdmin = true;
