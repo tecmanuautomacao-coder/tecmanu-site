@@ -11,8 +11,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="TECMANU Cloud" />
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
+    <script>
+    document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'jsdelivr.net/npm/chart.js"></scr' + 'ipt>');
+  </script>
   <style>
     :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --primary: #0284c7; --ok: #10b981; --err: #ef4444; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -236,9 +238,7 @@
   </div>
 </div>
 <script>
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
-
-const URL_SB = "https://supabase.co";
+const URL_SB = "https://" + "nczfrabqfhjtajgvqejy." + "supabase.co";
 const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jemZyYWJxZmhqdGFqZ3ZxZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDg1NTMsImV4cCI6MjExMjA4NDU1M30.lsUcnfOM-z-lVgNafS2mgChuFAVAJZP5F3_vONA0d-8";
 const sb = window.supabase.createClient(URL_SB, KEY_SB);
 let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "", isAdmin = false, chartInst = null, periodoAtual = 'dia';
@@ -408,8 +408,7 @@ async function carregarGraficoAgua(periodo) {
     type: 'bar',
     data: {
       labels: labels.length ? labels : ['Sem bombeamento no período'],
-      datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores :, backgroundColor: '#0284c7', borderRadius: 6 }]
-    },
+        datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores : new Array(0), backgroundColor: '#0284c7', borderRadius: 6 }]
     options: {
       responsive: true, maintainAspectRatio: false,
       scales: {
