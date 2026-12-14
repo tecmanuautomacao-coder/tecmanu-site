@@ -302,6 +302,7 @@ async function iniciarSessao() {
   document.getElementById("viewApp").classList.remove("hidden");
   atualizarBotaoSirene();
   document.getElementById("txtUsuario").innerText = session.user.email;
+    const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", session.user.id).maybeSingle();
   const roleVal = perfil ? (perfil.tipo || perfil.role || perfil.perfil || "") : "";
   if (roleVal === "admin") {
     isAdmin = true;
