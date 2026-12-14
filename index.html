@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TECMANU AUTOMAÇÃO — Cloud</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="icon" type="image/png" href="Imagem1.png" />
   <link rel="apple-touch-icon" href="Imagem1.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="TECMANU Cloud" />
-  <script>
-    document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
-  </script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --primary: #0284c7; --ok: #10b981; --err: #ef4444; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 65px; }
     .hidden { display: none !important; }
     .container { max-width: 1150px; margin: auto; padding: 16px; }
     .logo-login { max-height: 75px; max-width: 220px; display: block; margin: 0 auto 12px; object-fit: contain; border-radius: 6px; }
@@ -38,6 +39,10 @@
     .tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
     .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 6px; }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    @media (max-width: 768px) {
+      .tabs { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; background: var(--card); border-top: 1px solid var(--border); padding: 8px; z-index: 90; justify-content: space-around; gap: 4px; }
+      .tab { flex: 1; padding: 8px 4px; font-size: 12px; text-align: center; }
+    }
     .alarme-global { background: #991b1b; border: 2px solid #f87171; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; animation: piscar 1s infinite; }
     @keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
     @keyframes pulsar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
@@ -97,7 +102,6 @@
   <button type="button" class="btn-primary" onclick="fazerLogin()">ENTRAR NO SISTEMA</button>
   <p id="loginErro" style="color:var(--err); font-size:13px; text-align:center;"></p>
 </div>
-
 <div id="viewApp" class="hidden">
   <header>
     <div class="brand-box">
@@ -112,22 +116,42 @@
   </header>
   <div class="container">
     <div id="bannerAlarmeGlobal" class="alarme-global hidden">
-      <div><strong>ALERTA DE DESARME ATIVO!</strong><br><span id="txtDetalhesAlarme" style="font-size:13px;"></span></div>
+      <div><strong>ALERTA CRÍTICO ATIVO!</strong><br><span id="txtDetalhesAlarme" style="font-size:13px;"></span></div>
       <button class="btn-sm" style="background:#fff; color:#991b1b;" onclick="silenciadoManual=true">Silenciar Alarme</button>
     </div>
     <div class="tabs">
-      <button class="tab active" onclick="abrirAba('abaMonitor', this)">Monitoramento ao Vivo</button>
-      <button class="tab" onclick="abrirAba('abaRelatorios', this)">Relatórios & PDF</button>
-      <button id="tabAdmin" class="tab hidden" onclick="abrirAba('abaAdmin', this)">Cadastro de Clientes & Placas</button>
+      <button class="tab active" onclick="abrirAba('abaMonitor', this)">Ao Vivo</button>
+      <button class="tab" onclick="abrirAba('abaConsumo', this); carregarGraficoAgua(periodoAtual)">Consumo Água</button>
+      <button class="tab" onclick="abrirAba('abaRelatorios', this)">Relatórios & Bombas</button>
+      <button id="tabAdmin" class="tab hidden" onclick="abrirAba('abaAdmin', this)">Admin</button>
     </div>
-        <div id="abaMonitor"><div id="listaPlacas" class="grid-placas"></div></div>
+
+    <div id="abaMonitor"><div id="listaPlacas" class="grid-placas"></div></div>
+
+    <div id="abaConsumo" class="hidden">
+      <div class="panel">
+        <h3 style="margin-top:0;">Consumo Estimado de Água (m³) — Tempo de Bomba</h3>
+        <div class="filters">
+          <div><label>Equipamento</label><select id="consPlaca" onchange="carregarGraficoAgua(periodoAtual)"></select></div>
+          <div style="display:flex; gap:6px; margin-bottom:14px;">
+            <button id="btnPerDia" class="btn-sm btn-primary" onclick="carregarGraficoAgua('dia')">Hoje (Por Hora)</button>
+            <button id="btnPerSem" class="btn-sm" style="background:#334155; color:#fff;" onclick="carregarGraficoAgua('semana')">Semana (7 dias)</button>
+            <button id="btnPerMes" class="btn-sm" style="background:#334155; color:#fff;" onclick="carregarGraficoAgua('mes')">Mês (30 dias)</button>
+          </div>
+        </div>
+        <div style="position:relative; height:320px; width:100%;">
+          <canvas id="graficoAgua"></canvas>
+        </div>
+      </div>
+    </div>
+
     <div id="abaRelatorios" class="hidden">
       <div class="panel">
         <div class="print-header">
           <div><h2 style="margin:0;">TECMANU AUTOMAÇÃO — RELATÓRIO OPERACIONAL</h2><small id="printPeriodo"></small></div>
           <img src="Imagem1.png" alt="TECMANU" onerror="this.style.display='none'" />
         </div>
-        <h3 class="no-print" style="margin-top:0;">Gerar Relatório de Operação e Falhas</h3>
+        <h3 class="no-print" style="margin-top:0;">Relatório de Acionamento das Bombas, Operação e Falhas</h3>
         <div class="filters no-print">
           <div><label>Equipamento</label><select id="relPlaca"></select></div>
           <div><label>Data Inicial</label><input type="date" id="relInicio" /></div>
@@ -140,6 +164,8 @@
             <button class="btn-sm btn-primary" style="width:auto;" onclick="exportarCSV()">Baixar Planilha Excel (CSV)</button>
           </div>
           <div class="metrics" id="resumoMetricas"></div>
+          <h4>Acionamento das Bombas (Liga / Desliga)</h4>
+          <table><thead><tr><th>Data / Horário</th><th>Bomba</th><th>Ação</th></tr></thead><tbody id="tabelaBombas"></tbody></table>
           <h4>Histórico de Alarmes e Desarmes</h4>
           <table><thead><tr><th>Data/Hora</th><th>Evento</th><th>Motivo</th></tr></thead><tbody id="tabelaEventos"></tbody></table>
           <h4>Amostras de Leituras no Período</h4>
@@ -147,8 +173,9 @@
         </div>
       </div>
     </div>
+
     <div id="abaAdmin" class="hidden">
-            <div class="panel">
+      <div class="panel">
         <h3 style="margin-top:0;">1. Cadastrar Novo Cliente & Login de Acesso</h3>
         <div class="filters">
           <div><label>Nome / Condomínio / Empresa</label><input id="cliNome" placeholder="Ex: Condomínio Solar" /></div>
@@ -165,7 +192,7 @@
           <div><label>Placa</label><select id="admPlaca"></select></div>
           <div><label>Cliente</label><select id="admCliente"></select></div>
           <div><label>Nome do Local / Casa de Bombas</label><input id="admLocal" placeholder="Ex: Bloco A - Recalque" /></div>
-                    <div><button class="btn-primary" onclick="vincularPlaca()">Vincular Placa</button></div>
+          <div><button class="btn-primary" onclick="vincularPlaca()">Vincular Placa</button></div>
         </div>
       </div>
       <div class="panel">
@@ -183,6 +210,8 @@
   <div class="panel" style="max-width:440px; width:100%; max-height:92vh; overflow-y:auto;">
     <h3 style="margin-top:0;">Parâmetros: <span id="cfgTitulo"></span></h3>
     <input type="hidden" id="cfgDeviceId" />
+    <label>Vazão Bomba 1 (m³/hora)</label><input type="number" step="0.1" id="cfgVazao1" />
+    <label>Vazão Bomba 2 (m³/hora)</label><input type="number" step="0.1" id="cfgVazao2" />
     <label>Altura Total Caixa d'Água (m)</label><input type="number" step="0.05" id="cfgAltCx" />
     <label>Altura Total Cisterna (m)</label><input type="number" step="0.05" id="cfgAltCis" />
     <label>Nível Mínimo Cisterna — Alarme Seco (m)</label><input type="number" step="0.05" id="cfgMinCis" />
@@ -206,11 +235,13 @@
     </div>
   </div>
 </div>
-          <script>
-const URL_SB = "https://" + "nczfrabqfhjtajgvqejy." + "supabase.co";
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+
+const URL_SB = "https://supabase.co";
 const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jemZyYWJxZmhqdGFqZ3ZxZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDg1NTMsImV4cCI6MjExMjA4NDU1M30.lsUcnfOM-z-lVgNafS2mgChuFAVAJZP5F3_vONA0d-8";
 const sb = window.supabase.createClient(URL_SB, KEY_SB);
-let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "", isAdmin = false;
+let placasCache = [], historicoRelatorio = [], audioHabilitado = false, silenciadoManual = false, audioCtx = null, ultimaFalhaNotificada = "", isAdmin = false, chartInst = null, periodoAtual = 'dia';
 
 function alternarSenha() {
   const inp = document.getElementById("loginSenha");
@@ -270,7 +301,7 @@ async function iniciarSessao() {
   setInterval(carregarPlacas, 5000);
 }
 function abrirAba(id, btn) {
-  ["abaMonitor", "abaRelatorios", "abaAdmin"].forEach(x => document.getElementById(x).classList.add("hidden"));
+  ["abaMonitor", "abaConsumo", "abaRelatorios", "abaAdmin"].forEach(x => document.getElementById(x).classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   btn.classList.add("active");
@@ -281,19 +312,23 @@ async function carregarPlacas() {
   placasCache = placas;
   const container = document.getElementById("listaPlacas");
   const selRel = document.getElementById("relPlaca");
+  const selCons = document.getElementById("consPlaca");
   const selAdm = document.getElementById("admPlaca");
-  const valRel = selRel.value;
-  container.innerHTML = "";
-  selRel.innerHTML = "";
-  selAdm.innerHTML = "";
+  const valRel = selRel.value, valCons = selCons.value;
+  container.innerHTML = ""; selRel.innerHTML = ""; selCons.innerHTML = ""; selAdm.innerHTML = "";
   let falhasAtivas = [];
   placas.forEach(p => {
-    selRel.innerHTML += `<option value="${p.device_id}">${p.nome_local} (${p.device_id})</option>`;
+    const opt = `<option value="${p.device_id}">${p.nome_local} (${p.device_id})</option>`;
+    selRel.innerHTML += opt;
+    selCons.innerHTML += opt;
     selAdm.innerHTML += `<option value="${p.device_id}">${p.device_id} - ${p.nome_local}</option>`;
     const st = p.ultimo_status || {};
     const online = p.ultima_comunicacao && (Date.now() - new Date(p.ultima_comunicacao).getTime() < 25000);
     const cli = p.clientes ? p.clientes.nome : "Sem cliente";
+
+    if (!online) falhasAtivas.push(`${p.nome_local} (${cli}): SEM TELEMETRIA / OFFLINE`);
     if (st.em_falha) falhasAtivas.push(`${p.nome_local} (${cli}): ${st.motivo_falha || 'DESARME'}`);
+
     const nvCx = st.nivel_caixa_m ?? 0;
     const nvCis = st.nivel_cisterna_m ?? 0;
     const altCx = p.altura_total_caixa > 0 ? p.altura_total_caixa : 2.0;
@@ -301,8 +336,9 @@ async function carregarPlacas() {
     const pctCx = Math.min(100, Math.max(0, Math.round((nvCx / altCx) * 100)));
     const pctCis = Math.min(100, Math.max(0, Math.round((nvCis / altCis) * 100)));
     const cisBaixa = nvCis <= (p.nivel_min_cisterna || 0);
-    container.innerHTML += `<div class="placa-card ${st.em_falha ? 'falha' : ''}">
+    container.innerHTML += `<div class="placa-card ${(st.em_falha || !online) ? 'falha' : ''}">
       <div class="placa-header"><div><strong>${p.nome_local}</strong><br><small style="color:var(--muted)">${cli} • ${p.device_id}</small></div><span class="badge ${online ? 'b-on' : 'b-off'}">${online ? 'ONLINE' : 'OFFLINE'}</span></div>
+      ${!online ? `<div style="background:#7f1d1d;color:#fecaca;padding:8px;border-radius:6px;font-weight:bold;font-size:13px;margin-bottom:10px;text-align:center;">FALHA DE TELEMETRIA / COMUNICAÇÃO</div>` : ''}
       ${st.em_falha ? `<div style="background:#7f1d1d;color:#fecaca;padding:8px;border-radius:6px;font-weight:bold;font-size:13px;margin-bottom:10px;text-align:center;">DESARME: ${st.motivo_falha || 'FALHA'}</div>` : ''}
       <div class="tanques-grid">
         <div class="tanque-box">
@@ -351,13 +387,48 @@ async function carregarPlacas() {
     silenciadoManual = false;
   }
   if (valRel) selRel.value = valRel;
+  if (valCons) selCons.value = valCons;
 }
+async function carregarGraficoAgua(periodo) {
+  periodoAtual = periodo;
+  ['btnPerDia', 'btnPerSem', 'btnPerMes'].forEach(b => document.getElementById(b).style.background = '#334155');
+  const mapBtn = { dia: 'btnPerDia', semana: 'btnPerSem', mes: 'btnPerMes' };
+  document.getElementById(mapBtn[periodo]).style.background = 'var(--primary)';
+
+  const deviceId = document.getElementById("consPlaca").value || (placasCache[0] && placasCache[0].device_id);
+  if (!deviceId) return;
+
+  const { data } = await sb.rpc("consumo_agua", { p_device_id: deviceId, p_periodo: periodo });
+  const labels = (data || []).map(d => d.rotulo);
+  const valores = (data || []).map(d => d.volume_m3);
+
+  const ctx = document.getElementById("graficoAgua").getContext("2d");
+  if (chartInst) chartInst.destroy();
+  chartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.length ? labels : ['Sem bombeamento no período'],
+      datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores :, backgroundColor: '#0284c7', borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' }, beginAtZero: true }
+      },
+      plugins: { legend: { labels: { color: '#f8fafc' } } }
+    }
+  });
+}
+
 function abrirConfig(id) {
   if (!isAdmin) return;
   const p = placasCache.find(x => x.device_id === id);
   if (!p) return;
   document.getElementById("cfgTitulo").innerText = p.nome_local;
   document.getElementById("cfgDeviceId").value = p.device_id;
+  document.getElementById("cfgVazao1").value = p.vazao_m1_m3h ?? 5.0;
+  document.getElementById("cfgVazao2").value = p.vazao_m2_m3h ?? 5.0;
   document.getElementById("cfgAltCx").value = p.altura_total_caixa ?? 2.00;
   document.getElementById("cfgAltCis").value = p.altura_total_cisterna ?? 2.00;
   document.getElementById("cfgMinCis").value = p.nivel_min_cisterna ?? 0.40;
@@ -373,14 +444,17 @@ function abrirConfig(id) {
   document.getElementById("cfgCorr").value = p.corrente_max_fase ?? 125.0;
   document.getElementById("modalConfig").classList.remove("hidden");
 }
-    async function salvarParametrosPlaca() {
+
+async function salvarParametrosPlaca() {
   if (!isAdmin) return;
   await sb.from("placas").update({
+    vazao_m1_m3h: Number(document.getElementById("cfgVazao1").value),
+    vazao_m2_m3h: Number(document.getElementById("cfgVazao2").value),
     nivel_critico_caixa: Number(document.getElementById("cfgCritCx").value),
     usar_sensor_temp: document.getElementById("cfgUsarTemp").value === "true",
     altura_total_caixa: Number(document.getElementById("cfgAltCx").value),
     nivel_min_cisterna: Number(document.getElementById("cfgMinCis").value),
-        altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
+    altura_total_cisterna: Number(document.getElementById("cfgAltCis").value),
     nivel_max_cisterna: Number(document.getElementById("cfgMaxCis").value),
     nivel_transbordo_caixa: Number(document.getElementById("cfgTransbCx").value),
     nivel_min_caixa: Number(document.getElementById("cfgMinCx").value),
@@ -394,6 +468,7 @@ function abrirConfig(id) {
   alert("Salvo!");
   carregarPlacas();
 }
+
 async function carregarAdminDados() {
   const { data } = await sb.from("clientes").select("*").order("nome");
   const sel = document.getElementById("admCliente");
@@ -407,9 +482,7 @@ async function carregarAdminDados() {
         <td><strong>${c.nome}</strong></td>
         <td>${c.documento || "-"}</td>
         <td>${c.telefone || "-"}</td>
-        <td style="text-align:right;">
-          <button class="btn-sm btn-danger" onclick="excluirCliente('${c.id}', '${c.nome}')">Excluir</button>
-        </td>
+        <td style="text-align:right;"><button class="btn-sm btn-danger" onclick="excluirCliente('${c.id}', '${c.nome}')">Excluir</button></td>
       </tr>`;
     }
   });
@@ -418,86 +491,79 @@ async function carregarAdminDados() {
 async function excluirCliente(clienteId, nomeCliente) {
   if (!isAdmin) return;
   if (!confirm(`Tem certeza que deseja EXCLUIR o cliente "${nomeCliente}" e o login de acesso dele?`)) return;
-
   const { data: { session } } = await sb.auth.getSession();
   const resp = await fetch(URL_SB + "/functions/v1/excluir-cliente", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + session.access_token
-    },
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token },
     body: JSON.stringify({ cliente_id: clienteId })
   });
-
   const res = await resp.json();
-  if (!resp.ok || res.erro) {
-    alert("Erro ao excluir cliente: " + (res.erro || "Falha na operação"));
-  } else {
-    alert("Cliente e login excluídos com sucesso!");
-    carregarAdminDados();
-    carregarPlacas();
-  }
+  if (!resp.ok || res.erro) alert("Erro ao excluir cliente: " + (res.erro || "Falha na operação"));
+  else { alert("Cliente e login excluídos com sucesso!"); carregarAdminDados(); carregarPlacas(); }
 }
+
 async function cadastrarCliente() {
   const nome = document.getElementById("cliNome").value.trim();
   const documento = document.getElementById("cliDoc").value.trim();
   const telefone = document.getElementById("cliTel").value.trim();
   const email = document.getElementById("cliEmail").value.trim();
   const senha = document.getElementById("cliSenha").value.trim();
-
-  if (!nome || !email || !senha) {
-    alert("Preencha o Nome, E-mail e Senha do cliente!");
-    return;
-  }
-  if (senha.length < 6) {
-    alert("A senha precisa ter pelo menos 6 caracteres!");
-    return;
-  }
-
+  if (!nome || !email || !senha) return alert("Preencha o Nome, E-mail e Senha do cliente!");
+  if (senha.length < 6) return alert("A senha precisa ter pelo menos 6 caracteres!");
   const { data: { session } } = await sb.auth.getSession();
   const resp = await fetch(URL_SB + "/functions/v1/criar-acesso-cliente", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + session.access_token
-    },
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token },
     body: JSON.stringify({ nome, documento, telefone, email, senha })
   });
-
   const res = await resp.json();
-  if (!resp.ok || res.erro) {
-    alert("Erro: " + (res.erro || "Falha ao cadastrar"));
-  } else {
-    alert(`Cliente cadastrado com sucesso!\n\nLogin: ${email}\nSenha: ${senha}\n\nAgora vincule a placa abaixo.`);
+  if (!resp.ok || res.erro) alert("Erro: " + (res.erro || "Falha ao cadastrar"));
+  else {
+    alert(`Cliente cadastrado com sucesso!\n\nLogin: ${email}\nSenha: ${senha}`);
     ["cliNome", "cliDoc", "cliTel", "cliEmail", "cliSenha"].forEach(id => document.getElementById(id).value = "");
     carregarAdminDados();
   }
 }
+
 async function vincularPlaca() {
   await sb.from("placas").update({ cliente_id: document.getElementById("admCliente").value || null, nome_local: document.getElementById("admLocal").value }).eq("device_id", document.getElementById("admPlaca").value);
   alert("Vinculado!");
   carregarPlacas();
 }
+
 async function gerarRelatorio() {
   const id = document.getElementById("relPlaca").value;
   const ini = document.getElementById("relInicio").value + "T00:00:00Z";
   const fim = document.getElementById("relFim").value + "T23:59:59Z";
   document.getElementById("printPeriodo").innerText = `Equipamento: ${id} | Período: ${document.getElementById("relInicio").value} a ${document.getElementById("relFim").value}`;
+  
+  const { data: bombas } = await sb.rpc("relatorio_bombas", { p_device_id: id, p_inicio: ini, p_fim: fim });
   const { data: ev } = await sb.from("eventos_falhas").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false });
   const { data: hist } = await sb.from("telemetria_historico").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false }).limit(500);
+  
   historicoRelatorio = hist || [];
   document.getElementById("resultadoRelatorio").classList.remove("hidden");
   const desarmes = (ev || []).filter(e => e.tipo_evento === "DESARME").length;
   const hM1 = ((historicoRelatorio.filter(h => h.motor_1_ligado).length * 5) / 3600).toFixed(2);
   const hM2 = ((historicoRelatorio.filter(h => h.motor_2_ligado).length * 5) / 3600).toFixed(2);
   document.getElementById("resumoMetricas").innerHTML = `<div>Desarmes <span style="color:var(--err)">${desarmes}</span></div><div>Motor 1 <span>${hM1} h</span></div><div>Motor 2 <span>${hM2} h</span></div><div>Amostras <span>${historicoRelatorio.length}</span></div>`;
+
+  const tbB = document.getElementById("tabelaBombas");
+  tbB.innerHTML = (bombas && bombas.length) ? "" : "<tr><td colspan='3'>Sem acionamentos registrados no período.</td></tr>";
+  (bombas || []).forEach(b => {
+    const cor = b.evento === 'LIGOU' ? '#34d399' : '#94a3b8';
+    tbB.innerHTML += `<tr><td>${new Date(b.data_hora).toLocaleString('pt-BR')}</td><td><strong>${b.bomba}</strong></td><td><span style="color:${cor};font-weight:bold;">${b.evento}</span></td></tr>`;
+  });
+
   const tbEv = document.getElementById("tabelaEventos");
   tbEv.innerHTML = (ev && ev.length) ? "" : "<tr><td colspan='3'>Sem falhas no período.</td></tr>";
   (ev || []).forEach(e => tbEv.innerHTML += `<tr><td>${new Date(e.criado_em).toLocaleString('pt-BR')}</td><td><strong>${e.tipo_evento}</strong></td><td>${e.motivo}</td></tr>`);
+  
   const tbH = document.getElementById("tabelaHistorico");
   tbH.innerHTML = "";
   historicoRelatorio.slice(0, 50).forEach(h => tbH.innerHTML += `<tr><td>${new Date(h.criado_em).toLocaleString('pt-BR')}</td><td>${h.nivel_caixa_m}m</td><td>${h.nivel_cisterna_m}m</td><td>${h.temp_1_c}° / ${h.temp_2_c}°</td><td>${h.corrente_r_a} / ${h.corrente_s_a} / ${h.corrente_t_a}A</td></tr>`);
 }
+
 function exportarCSV() {
   if (!historicoRelatorio.length) return alert("Gere um relatório primeiro.");
   let csv = "Data;Caixa_m;Cisterna_m;Temp1;Temp2;CorrR;CorrS;CorrT;M1;M2;Falha;Motivo\n";
@@ -507,20 +573,15 @@ function exportarCSV() {
   a.download = "Relatorio_TECMANU.csv";
   a.click();
 }
+
 async function excluirPlaca(deviceId, nomeLocal) {
   if (!isAdmin) return;
   if (!confirm(`Tem certeza que deseja EXCLUIR permanentemente a placa "${nomeLocal}" (${deviceId}) e todo o histórico dela?`)) return;
-
   await sb.from("eventos_falhas").delete().eq("device_id", deviceId);
   await sb.from("telemetria_historico").delete().eq("device_id", deviceId);
   const { error } = await sb.from("placas").delete().eq("device_id", deviceId);
-
-  if (error) {
-    alert("Erro ao excluir placa: " + error.message);
-  } else {
-    alert("Placa excluída com sucesso!");
-    carregarPlacas();
-  }
+  if (error) alert("Erro ao excluir placa: " + error.message);
+  else { alert("Placa excluída com sucesso!"); carregarPlacas(); }
 }
 
 iniciarSessao();
