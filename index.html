@@ -411,7 +411,6 @@ async function carregarGraficoAgua(periodo) {
       datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores : new Array(0), backgroundColor: '#0284c7', borderRadius: 6 }]
     },
     options: {
-            options: {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
@@ -422,6 +421,8 @@ async function carregarGraficoAgua(periodo) {
     }
   });
 }
+
+function abrirConfig(id) {
   if (!isAdmin) return;
   const p = placasCache.find(x => x.device_id === id);
   if (!p) return;
