@@ -229,6 +229,7 @@
     </select>
     <label>Temperatura Máxima Tubo 1 (°C)</label><input type="number" step="0.5" id="cfgT1" />
     <label>Temperatura Máxima Tubo 2 (°C)</label><input type="number" step="0.5" id="cfgT2" />
+        <label>Temperatura Máxima Quadro (°C)</label><input type="number" step="0.5" id="cfgTempQuadro" />
     <label>Corrente Mínima por Fase — Motor Ligado (A)</label><input type="number" step="0.1" id="cfgCorrMin" />
     <label>Corrente Máxima por Fase (A)</label><input type="number" step="0.5" id="cfgCorr" />
     <div style="display:flex; gap:8px; margin-top:10px;">
@@ -373,6 +374,8 @@ async function carregarPlacas() {
       </div>
       <div class="metrics"><div>Temp. Tubo 1 <span>${(st.temp_1_c ?? 0).toFixed(1)} °C</span></div><div>Temp. Tubo 2 <span>${(st.temp_2_c ?? 0).toFixed(1)} °C</span></div></div>
       <div class="fases-bar"><div>R: <strong>${(st.corrente_r_a ?? 0).toFixed(1)}A</strong></div><div>S: <strong>${(st.corrente_s_a ?? 0).toFixed(1)}A</strong></div><div>T: <strong>${(st.corrente_t_a ?? 0).toFixed(1)}A</strong></div></div>
+           <div class="fases-bar" style="align-items:center;"><span>Relé 1 (Auto):</span><span class="st-pill ${st.rele_auto_ligado ? 'st-lig' : 'st-des'}">${st.rele_auto_ligado ? 'ACIONADO' : 'DESLIGADO'}</span></div>
+      <div class="fases-bar"><span>Temp. Quadro:</span><span>${Number(st.temp_quadro_c ?? 0).toFixed(1)} °C</span></div>
       <div class="motores-grid">
         <div class="motor-box">
           <span class="motor-nome">Motor 1</span>
@@ -463,6 +466,7 @@ function abrirConfig(id) {
   document.getElementById("cfgT2").value = p.temp_max_tubo2 ?? 65.0;
   document.getElementById("cfgCorrMin").value = p.corrente_min_fase ?? 1.0;
   document.getElementById("cfgCorr").value = p.corrente_max_fase ?? 125.0;
+    document.getElementById("cfgTempQuadro").value = p.temp_max_quadro ?? 55;
   document.getElementById("modalConfig").classList.remove("hidden");
 }
 
@@ -481,6 +485,7 @@ async function salvarParametrosPlaca() {
     nivel_min_caixa: Number(document.getElementById("cfgMinCx").value),
     nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value),
     temp_max_tubo1: Number(document.getElementById("cfgT1").value),
+        temp_max_quadro: Number(document.getElementById("cfgTempQuadro").value || 55),
     temp_max_tubo2: Number(document.getElementById("cfgT2").value),
     corrente_min_fase: Number(document.getElementById("cfgCorrMin").value),
     corrente_max_fase: Number(document.getElementById("cfgCorr").value)
