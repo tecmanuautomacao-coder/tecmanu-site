@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="TECMANU Cloud" />
-    <script>
+  <script>
     document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'jsdelivr.net/npm/chart.js"></scr' + 'ipt>');
   </script>
@@ -229,7 +229,7 @@
     </select>
     <label>Temperatura Máxima Tubo 1 (°C)</label><input type="number" step="0.5" id="cfgT1" />
     <label>Temperatura Máxima Tubo 2 (°C)</label><input type="number" step="0.5" id="cfgT2" />
-        <label>Temperatura Máxima Quadro (°C)</label><input type="number" step="0.5" id="cfgTempQuadro" />
+    <label>Temperatura Máxima Quadro (°C)</label><input type="number" step="0.5" id="cfgTempQuadro" />
     <label>Corrente Mínima por Fase — Motor Ligado (A)</label><input type="number" step="0.1" id="cfgCorrMin" />
     <label>Corrente Máxima por Fase (A)</label><input type="number" step="0.5" id="cfgCorr" />
     <div style="display:flex; gap:8px; margin-top:10px;">
@@ -238,7 +238,7 @@
     </div>
   </div>
 </div>
-  <script>
+<script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 const URL_SB = "https://" + "nczfrabqfhjtajgvqejy." + "supabase.co";
 const KEY_SB = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jemZyYWJxZmhqdGFqZ3ZxZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDg1NTMsImV4cCI6MjExMjA4NDU1M30.lsUcnfOM-z-lVgNafS2mgChuFAVAJZP5F3_vONA0d-8";
@@ -299,11 +299,10 @@ async function iniciarSessao() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return;
   document.getElementById("viewLogin").classList.add("hidden");
-    document.getElementById("viewLogin").classList.add("hidden");
   document.getElementById("viewApp").classList.remove("hidden");
   atualizarBotaoSirene();
   document.getElementById("txtUsuario").innerText = session.user.email;
-    const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", session.user.id).maybeSingle();
+  const { data: perfil } = await sb.from("perfis").select("*").eq("user_id", session.user.id).maybeSingle();
   const roleVal = perfil ? (perfil.tipo || perfil.role || perfil.perfil || "") : "";
   if (roleVal === "admin") {
     isAdmin = true;
@@ -374,7 +373,7 @@ async function carregarPlacas() {
       </div>
       <div class="metrics"><div>Temp. Tubo 1 <span>${(st.temp_1_c ?? 0).toFixed(1)} °C</span></div><div>Temp. Tubo 2 <span>${(st.temp_2_c ?? 0).toFixed(1)} °C</span></div></div>
       <div class="fases-bar"><div>R: <strong>${(st.corrente_r_a ?? 0).toFixed(1)}A</strong></div><div>S: <strong>${(st.corrente_s_a ?? 0).toFixed(1)}A</strong></div><div>T: <strong>${(st.corrente_t_a ?? 0).toFixed(1)}A</strong></div></div>
-           <div class="fases-bar" style="align-items:center;"><span>Relé 1 (Auto):</span><span class="st-pill ${st.rele_auto_ligado ? 'st-lig' : 'st-des'}">${st.rele_auto_ligado ? 'ACIONADO' : 'DESLIGADO'}</span></div>
+      <div class="fases-bar" style="align-items:center;"><span>Relé 1 (Auto):</span><span class="st-pill ${st.rele_auto_ligado ? 'st-lig' : 'st-des'}">${st.rele_auto_ligado ? 'ACIONADO' : 'DESLIGADO'}</span></div>
       <div class="fases-bar"><span>Temp. Quadro:</span><span>${Number(st.temp_quadro_c ?? 0).toFixed(1)} °C</span></div>
       <div class="motores-grid">
         <div class="motor-box">
@@ -386,7 +385,7 @@ async function carregarPlacas() {
           <span class="st-pill ${st.motor_2_falha ? 'st-fal' : (st.motor_2_ligado ? 'st-lig' : 'st-des')}">${st.motor_2_falha ? 'FALHA' : (st.motor_2_ligado ? 'LIGADO' : 'DESLIGADO')}</span>
         </div>
       </div>
-            ${isAdmin ? `<div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      ${isAdmin ? `<div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
         ${st.em_falha ? `<button class="btn-sm btn-warn" onclick="resetarFalhaRemoto('${p.device_id}', '${p.nome_local}')">Resetar Falha</button>` : ''}
         <button class="btn-sm btn-danger" onclick="excluirPlaca('${p.device_id}', '${p.nome_local}')">Excluir</button>
         <button class="btn-sm btn-primary" style="width:auto;" onclick="abrirConfig('${p.device_id}')">Parâmetros</button>
@@ -412,6 +411,7 @@ async function carregarPlacas() {
   if (valRel) selRel.value = valRel;
   if (valCons) selCons.value = valCons;
 }
+
 async function carregarGraficoAgua(periodo) {
   periodoAtual = periodo;
   ['btnPerDia', 'btnPerSem', 'btnPerMes'].forEach(b => document.getElementById(b).style.background = '#334155');
@@ -427,11 +427,11 @@ async function carregarGraficoAgua(periodo) {
 
   const ctx = document.getElementById("graficoAgua").getContext("2d");
   if (chartInst) chartInst.destroy();
-    chartInst = new Chart(ctx, {
+  chartInst = new Chart(ctx, {
     type: 'bar',
     data: {
       labels: labels.length ? labels : ['Sem bombeamento no período'],
-      datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores : new Array(0), backgroundColor: '#0284c7', borderRadius: 6 }]
+      datasets: [{ label: 'Água Bombeada (m³)', data: valores.length ? valores : [], backgroundColor: '#0284c7', borderRadius: 6 }]
     },
     options: {
       responsive: true,
@@ -466,7 +466,7 @@ function abrirConfig(id) {
   document.getElementById("cfgT2").value = p.temp_max_tubo2 ?? 65.0;
   document.getElementById("cfgCorrMin").value = p.corrente_min_fase ?? 1.0;
   document.getElementById("cfgCorr").value = p.corrente_max_fase ?? 125.0;
-    document.getElementById("cfgTempQuadro").value = p.temp_max_quadro ?? 55;
+  document.getElementById("cfgTempQuadro").value = p.temp_max_quadro ?? 55;
   document.getElementById("modalConfig").classList.remove("hidden");
 }
 
@@ -485,7 +485,7 @@ async function salvarParametrosPlaca() {
     nivel_min_caixa: Number(document.getElementById("cfgMinCx").value),
     nivel_max_caixa: Number(document.getElementById("cfgMaxCx").value),
     temp_max_tubo1: Number(document.getElementById("cfgT1").value),
-        temp_max_quadro: Number(document.getElementById("cfgTempQuadro").value || 55),
+    temp_max_quadro: Number(document.getElementById("cfgTempQuadro").value || 55),
     temp_max_tubo2: Number(document.getElementById("cfgT2").value),
     corrente_min_fase: Number(document.getElementById("cfgCorrMin").value),
     corrente_max_fase: Number(document.getElementById("cfgCorr").value)
@@ -494,7 +494,6 @@ async function salvarParametrosPlaca() {
   alert("Salvo!");
   carregarPlacas();
 }
-
 async function carregarAdminDados() {
   const { data } = await sb.from("clientes").select("*").order("nome");
   const sel = document.getElementById("admCliente");
@@ -559,27 +558,95 @@ async function vincularPlaca() {
 
 async function gerarRelatorio() {
   const id = document.getElementById("relPlaca").value;
-  const ini = document.getElementById("relInicio").value + "T00:00:00Z";
-  const fim = document.getElementById("relFim").value + "T23:59:59Z";
+  const ini = document.getElementById("relInicio").value + "T00:00:00-03:00";
+  const fim = document.getElementById("relFim").value + "T23:59:59-03:00";
   document.getElementById("printPeriodo").innerText = `Equipamento: ${id} | Período: ${document.getElementById("relInicio").value} a ${document.getElementById("relFim").value}`;
   
   const { data: bombas } = await sb.rpc("relatorio_bombas", { p_device_id: id, p_inicio: ini, p_fim: fim });
   const { data: ev } = await sb.from("eventos_falhas").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false });
-  const { data: hist } = await sb.from("telemetria_historico").select("*").eq("device_id", id).gte("criado_em", ini).lte("criado_em", fim).order("criado_em", { ascending: false }).limit(500);
-  
-  historicoRelatorio = hist || [];
+
+  let todasAmostras = [];
+  let from = 0;
+  const step = 1000;
+  while (true) {
+    const { data: lote, error } = await sb
+      .from("telemetria_historico")
+      .select("*")
+      .eq("device_id", id)
+      .gte("criado_em", ini)
+      .lte("criado_em", fim)
+      .order("criado_em", { ascending: true })
+      .range(from, from + step - 1);
+    if (error || !lote || lote.length === 0) break;
+    todasAmostras = todasAmostras.concat(lote);
+    if (lote.length < step) break;
+    from += step;
+  }
+
+  let segM1 = 0;
+  let segM2 = 0;
+  const horasPorDia = {};
+
+  for (let i = 0; i < todasAmostras.length; i++) {
+    const atual = todasAmostras[i];
+    const prox = todasAmostras[i + 1];
+    let dt = 5;
+    if (prox) {
+      const diff = (new Date(prox.criado_em).getTime() - new Date(atual.criado_em).getTime()) / 1000;
+      dt = (diff > 0 && diff <= 60) ? diff : 5;
+    }
+
+    const diaStr = new Date(atual.criado_em).toLocaleDateString('pt-BR');
+    if (!horasPorDia[diaStr]) horasPorDia[diaStr] = { m1: 0, m2: 0 };
+
+    if (atual.motor_1_ligado) {
+      segM1 += dt;
+      horasPorDia[diaStr].m1 += dt;
+    }
+    if (atual.motor_2_ligado) {
+      segM2 += dt;
+      horasPorDia[diaStr].m2 += dt;
+    }
+  }
+
+  historicoRelatorio = [...todasAmostras].reverse();
   document.getElementById("resultadoRelatorio").classList.remove("hidden");
+
   const desarmes = (ev || []).filter(e => e.tipo_evento === "DESARME").length;
-  const hM1 = ((historicoRelatorio.filter(h => h.motor_1_ligado).length * 5) / 3600).toFixed(2);
-  const hM2 = ((historicoRelatorio.filter(h => h.motor_2_ligado).length * 5) / 3600).toFixed(2);
-  document.getElementById("resumoMetricas").innerHTML = `<div>Desarmes <span style="color:var(--err)">${desarmes}</span></div><div>Motor 1 <span>${hM1} h</span></div><div>Motor 2 <span>${hM2} h</span></div><div>Amostras <span>${historicoRelatorio.length}</span></div>`;
+  const hM1 = (segM1 / 3600).toFixed(2);
+  const hM2 = (segM2 / 3600).toFixed(2);
+  document.getElementById("resumoMetricas").innerHTML = `<div>Desarmes <span style="color:var(--err)">${desarmes}</span></div><div>Motor 1 (Total) <span>${hM1} h</span></div><div>Motor 2 (Total) <span>${hM2} h</span></div><div>Amostras <span>${historicoRelatorio.length}</span></div>`;
 
   const tbB = document.getElementById("tabelaBombas");
   tbB.innerHTML = (bombas && bombas.length) ? "" : "<tr><td colspan='3'>Sem acionamentos registrados no período.</td></tr>";
-  (bombas || []).forEach(b => {
+  
+  const listaBombas = bombas || [];
+  for (let i = 0; i < listaBombas.length; i++) {
+    const b = listaBombas[i];
     const cor = b.evento === 'LIGOU' ? '#34d399' : '#94a3b8';
-    tbB.innerHTML += `<tr><td>${new Date(b.data_hora).toLocaleString('pt-BR')}</td><td><strong>${b.bomba}</strong></td><td><span style="color:${cor};font-weight:bold;">${b.evento}</span></td></tr>`;
-  });
+    let infoDuracao = "";
+
+    if (b.evento === 'DESLIGOU') {
+      const ligouAnt = listaBombas.slice(i + 1).find(x => x.bomba === b.bomba && x.evento === 'LIGOU');
+      if (ligouAnt) {
+        const segCiclo = Math.max(0, Math.round((new Date(b.data_hora) - new Date(ligouAnt.data_hora)) / 1000));
+        const min = Math.floor(segCiclo / 60);
+        const seg = segCiclo % 60;
+        infoDuracao = ` <small style="color:#38bdf8;">(Durou ${min}m ${seg}s)</small>`;
+      }
+    }
+    tbB.innerHTML += `<tr><td>${new Date(b.data_hora).toLocaleString('pt-BR')}</td><td><strong>${b.bomba}</strong></td><td><span style="color:${cor};font-weight:bold;">${b.evento}</span>${infoDuracao}</td></tr>`;
+  }
+
+  const diasKeys = Object.keys(horasPorDia);
+  if (diasKeys.length > 0) {
+    tbB.innerHTML += `<tr style="background:#0f172a;"><td colspan="3"><strong>Resumo de Horas por Dia no Período:</strong></td></tr>`;
+    diasKeys.forEach(dia => {
+      const m1Dia = (horasPorDia[dia].m1 / 3600).toFixed(2);
+      const m2Dia = (horasPorDia[dia].m2 / 3600).toFixed(2);
+      tbB.innerHTML += `<tr><td>${dia}</td><td>Motor 1: <strong>${m1Dia} h</strong></td><td>Motor 2: <strong>${m2Dia} h</strong></td></tr>`;
+    });
+  }
 
   const tbEv = document.getElementById("tabelaEventos");
   tbEv.innerHTML = (ev && ev.length) ? "" : "<tr><td colspan='3'>Sem falhas no período.</td></tr>";
@@ -617,7 +684,7 @@ async function resetarFalhaRemoto(deviceId, nomeLocal) {
   if (error) alert("Erro ao enviar comando: " + error.message);
   else alert("Comando de Reset enviado! A placa será rearmada em até 5 segundos.");
 }
-    iniciarSessao();
+iniciarSessao();
 </script>
 </body>
 </html>
