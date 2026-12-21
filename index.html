@@ -200,6 +200,8 @@
           <div><label>Placa</label><select id="admPlaca"></select></div>
           <div><label>Cliente</label><select id="admCliente"></select></div>
           <div><label>Nome do Local / Casa de Bombas</label><input id="admLocal" placeholder="Ex: Bloco A - Recalque" /></div>
+          <div><label>Tópico ntfy do Cliente (Grupo)</label><input id="admNtfyTopico" placeholder="Ex: tecmanu-estreladomar" /></div>
+<div><label>E-mail de Alarme (Opcional)</label><input type="email" id="admAlarmeEmail" placeholder="sindico@condominio.com" /></div>
           <div><button class="btn-primary" onclick="vincularPlaca()">Vincular Placa</button></div>
         </div>
       </div>
@@ -558,8 +560,15 @@ async function cadastrarCliente() {
 }
 
 async function vincularPlaca() {
-  await sb.from("placas").update({ cliente_id: document.getElementById("admCliente").value || null, nome_local: document.getElementById("admLocal").value }).eq("device_id", document.getElementById("admPlaca").value);
-  alert("Vinculado!");
+  const topico = document.getElementById("admNtfyTopico").value.trim();
+  const emailAlarme = document.getElementById("admAlarmeEmail").value.trim();
+  await sb.from("placas").update({
+    cliente_id: document.getElementById("admCliente").value || null,
+    nome_local: document.getElementById("admLocal").value,
+    zap_telefone: topico || null,
+    alarme_email: emailAlarme || null
+  }).eq("device_id", document.getElementById("admPlaca").value);
+  alert("Placa vinculada e alertas configurados!");
   carregarPlacas();
 }
 
