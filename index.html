@@ -394,6 +394,7 @@ async function carregarPlacas() {
       ${isAdmin ? `<div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
         ${st.em_falha ? `<button class="btn-sm btn-warn" onclick="resetarFalhaRemoto('${p.device_id}', '${p.nome_local}')">Resetar Falha</button>` : ''}
         <button class="btn-sm btn-danger" onclick="excluirPlaca('${p.device_id}', '${p.nome_local}')">Excluir</button>
+        <button class="btn-sm ${p.alarme_push_ativo !== false ? 'btn-ok' : ''}" style="${p.alarme_push_ativo === false ? 'background:#475569;color:#cbd5e1;' : ''}" onclick="alternarPushPlaca('${p.device_id}', ${p.alarme_push_ativo !== false})">${p.alarme_push_ativo !== false ? 'Push: ATIVO' : 'Push: PAUSADO'}</button>
         <button class="btn-sm btn-primary" style="width:auto;" onclick="abrirConfig('${p.device_id}')">Parâmetros</button>
       </div>` : ''}
     </div>`;
@@ -754,6 +755,13 @@ async function resetarFalhaRemoto(deviceId, nomeLocal) {
   const { error } = await sb.from("placas").update({ comando_reset: true }).eq("device_id", deviceId);
   if (error) alert("Erro ao enviar comando: " + error.message);
   else alert("Comando de Reset enviado! A placa será rearmada em até 5 segundos.");
+}
+  async function alternarPushPlaca(deviceId, estadoAtual) {
+  if (!isAdmin) return;
+  const novoEstado = !estadoAtual;
+  const { error } = await sb.from("placas").update({ alarme_push_ativo: novoEstado }).eq("device_id", deviceId);
+  if (error) alert("Erro ao alterar alerta: " + error.message);
+  else carregarPlacas();
 }
 iniciarSessao();
 </script>
